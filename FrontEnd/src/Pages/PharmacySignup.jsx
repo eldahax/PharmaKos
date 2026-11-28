@@ -1,7 +1,5 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Upload, MapPin, Plus, Trash2, X } from "lucide-react";
 import api from "../services/api";
 
 function PharmacyRegister() {
@@ -331,10 +329,9 @@ function PharmacyRegister() {
   };
 
   const inputClass = (field) =>
-    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-800 bg-white outline-none ${
-      errors[field]
-        ? "border-red-400"
-        : "border-slate-300 focus:border-teal-600"
+    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-800 bg-white outline-none ${errors[field]
+      ? "border-red-400"
+      : "border-slate-300 focus:border-teal-600"
     }`;
 
   return (
@@ -416,13 +413,7 @@ function PharmacyRegister() {
                 placeholder="Minimum 8 characters"
               />
 
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="px-3 text-slate-400"
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+
             </div>
 
             {errors.password && (
@@ -431,7 +422,7 @@ function PharmacyRegister() {
           </div>
         </div>
 
-        <div className="border-t border-slate-100 pt-4">
+        <div className="border-t pt-4">
           <p className="text-xs font-semibold uppercase text-slate-400 mb-3">
             Pharmacy Information
           </p>
@@ -509,7 +500,7 @@ function PharmacyRegister() {
           </div>
         </div>
 
-        <div className="border-t border-slate-100 pt-4 mb-5">
+        <div className=" pt-4 mb-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium">Do you have multiple branches?</p>
@@ -518,13 +509,12 @@ function PharmacyRegister() {
               </p>
             </div>
 
-            <div className="flex border rounded-lg p-1 bg-slate-50">
+            <div className="flex border rounded-lg p-1">
               <button
                 type="button"
                 onClick={() => handleMultipleBranches(false)}
-                className={`px-3 py-1.5 text-xs rounded-md ${
-                  !hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
-                }`}
+                className={`px-3 py-1.5 text-xs rounded-md ${!hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
+                  }`}
               >
                 No
               </button>
@@ -532,9 +522,8 @@ function PharmacyRegister() {
               <button
                 type="button"
                 onClick={() => handleMultipleBranches(true)}
-                className={`px-3 py-1.5 text-xs rounded-md ${
-                  hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
-                }`}
+                className={`px-3 py-1.5 text-xs rounded-md ${hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
+                  }`}
               >
                 Yes
               </button>

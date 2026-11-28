@@ -86,8 +86,8 @@ function Register() {
     } catch (err) {
       setError(
         err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Registration failed"
+        err.response?.data?.message ||
+        "Registration failed"
       );
     } finally {
       setLoading(false);
@@ -95,10 +95,9 @@ function Register() {
   };
 
   const inputClass = (field) =>
-    `w-full p-3 rounded-lg border outline-none text-slate-700 transition ${
-      errors[field]
-        ? "border-red-400"
-        : "border-slate-200 focus:border-teal-500"
+    `w-full p-3 rounded-lg border outline-none text-slate-700 transition ${errors[field]
+      ? "border-red-400"
+      : "border-slate-200 focus:border-teal-500"
     }`;
 
   return (
@@ -107,11 +106,6 @@ function Register() {
         onSubmit={handleSubmit}
         className="bg-white border border-teal-100 shadow-lg p-8 sm:p-10 rounded-2xl w-full max-w-md"
       >
-        <div className="flex justify-center mb-6">
-          <div className="bg-teal-50 text-teal-600 p-4 rounded-2xl">
-            <Pill size={20} />
-          </div>
-        </div>
 
         <h1 className="text-3xl font-bold text-slate-800 text-center mb-2">
           Create Account
@@ -188,11 +182,10 @@ function Register() {
           </label>
 
           <div
-            className={`flex items-center border rounded-lg ${
-              errors.password
+            className={`flex items-center border rounded-lg ${errors.password
                 ? "border-red-400"
                 : "border-slate-200 focus-within:border-teal-500"
-            }`}
+              }`}
           >
             <input
               type={showPassword ? "text" : "password"}
@@ -203,13 +196,7 @@ function Register() {
               className="w-full p-3 outline-none rounded-lg text-slate-700"
             />
 
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="px-3 text-slate-400 hover:text-teal-600"
-            >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
+
           </div>
 
           {errors.password && (
