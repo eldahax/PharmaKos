@@ -1,7 +1,5 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Pill, Eye, EyeOff } from "lucide-react";
 import api from "../services/api";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -86,9 +84,7 @@ function Login() {
         className="bg-white border border-teal-100 shadow-lg p-8 sm:p-10 rounded-2xl w-full max-w-md"
       >
         <div className="flex justify-center mb-6">
-          <div className="bg-teal-50 text-teal-600 p-4 rounded-2xl">
-            <Pill size={20} />
-          </div>
+
         </div>
 
         <h1 className="text-3xl font-bold text-slate-800 text-center mb-2">
@@ -110,11 +106,10 @@ function Login() {
             placeholder="Enter your email"
             value={formData.email}
             onChange={handleChange}
-            className={`w-full p-3 rounded-lg border outline-none text-slate-700 transition ${
-              errors.email
+            className={`w-full p-3 rounded-lg border outline-none text-slate-700 transition ${errors.email
                 ? "border-red-400"
                 : "border-slate-200 focus:border-teal-500"
-            }`}
+              }`}
           />
 
           {errors.email && (
@@ -130,11 +125,10 @@ function Login() {
           </label>
 
           <div
-            className={`flex items-center border rounded-lg ${
-              errors.password
+            className={`flex items-center border rounded-lg ${errors.password
                 ? "border-red-400"
                 : "border-slate-200 focus-within:border-teal-500"
-            }`}
+              }`}
           >
             <input
               type={showPassword ? "text" : "password"}
@@ -145,13 +139,9 @@ function Login() {
               className="w-full p-3 outline-none rounded-lg text-slate-700"
             />
 
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="px-3 text-slate-400 hover:text-teal-600"
-            >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
+
+
+
           </div>
 
           {errors.password && (

@@ -75,8 +75,8 @@ function PharmacyLogin() {
     } catch (err) {
       setError(
         err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Login failed"
+        err.response?.data?.message ||
+        "Login failed"
       );
     } finally {
       setLoading(false);
@@ -84,10 +84,9 @@ function PharmacyLogin() {
   };
 
   const inputClass = (field) =>
-    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-800 outline-none transition ${
-      errors[field]
-        ? "border-red-400"
-        : "border-slate-300 focus:border-teal-600"
+    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-800 outline-none transition ${errors[field]
+      ? "border-red-400"
+      : "border-slate-300 focus:border-teal-600"
     }`;
 
   return (
@@ -97,12 +96,10 @@ function PharmacyLogin() {
         className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8 w-full max-w-md"
       >
         <div className="flex items-center gap-3 mb-6">
-          <div className="bg-teal-50 text-teal-700 p-2.5 rounded-lg border border-teal-100">
-            <Building2 size={22} />
-          </div>
+
           <div>
             <h1 className="text-xl font-semibold text-slate-900">
-              Pharmacy Portal
+              Pharmacy Login
             </h1>
             <p className="text-sm text-slate-500">
               Sign in to manage your inventory
@@ -132,11 +129,10 @@ function PharmacyLogin() {
             Password
           </label>
           <div
-            className={`flex items-center border rounded-lg ${
-              errors.password
+            className={`flex items-center border rounded-lg ${errors.password
                 ? "border-red-400"
                 : "border-slate-300 focus-within:border-teal-600"
-            }`}
+              }`}
           >
             <input
               type={showPassword ? "text" : "password"}
@@ -146,13 +142,7 @@ function PharmacyLogin() {
               onChange={handleChange}
               className="w-full px-3.5 py-2.5 text-sm text-slate-800 outline-none rounded-lg"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              className="px-3 text-slate-400 hover:text-slate-600"
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+
           </div>
           {errors.password && (
             <p className="text-red-500 text-xs mt-1">{errors.password}</p>
