@@ -4,7 +4,8 @@ const { Sequelize } = require("sequelize");
 const User = require("./User")(sequelize);
 const Role = require("./Role")(sequelize);
 const UserRole = require("./UserRole")(sequelize);
-
+const Pharmacist=require("./Pharmacist")(sequelize)
+const Administrator = require("./Administrator")(sequelize);
 User.belongsToMany(Role, {
     through: UserRole,
     foreignKey: "user_id",
@@ -24,5 +25,16 @@ Role.hasMany(UserRole, { foreignKey: "role_id", as: "roleUsers" });
 
 UserRole.belongsTo(User, { foreignKey: "user_id" });
 UserRole.belongsTo(Role, { foreignKey: "role_id" });
+User.hasOne(Pharmacist, {foreignKey: "user_id",as: "pharmacist"});
 
-module.exports = { sequelize, Sequelize, User, Role, UserRole };
+Pharmacist.belongsTo(User, {foreignKey: "user_id",as: "user"});
+User.hasOne(Administrator, {
+    foreignKey: "user_id",
+    as: "administrator"
+});
+
+Administrator.belongsTo(User, {
+    foreignKey: "user_id",
+    as: "user"
+});
+module.exports = { sequelize, Sequelize, User, Role, UserRole ,Pharmacist,Administrator};
