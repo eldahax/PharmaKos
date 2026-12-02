@@ -59,7 +59,7 @@ function About() {
                         </p>
                     </div>
 
-                    <div className="bg-teal-50/70 rounded-2xl p-6 sm:p-8 border border-teal-100">
+                    <div className="rounded-2xl p-6 sm:p-8 ">
                         <h3 className="font-bold text-slate-900 text-lg mb-6">
                             What you can do with PharmaKos
                         </h3>
@@ -124,7 +124,7 @@ function About() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                        <div className="border border-teal-100 rounded-2xl p-7">
+                        <div className="rounded-2xl p-7">
                             <div className="h-11 w-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-5">
                                 <Pill size={22} />
                             </div>
@@ -154,7 +154,7 @@ function About() {
                             </ul>
                         </div>
 
-                        <div className="border border-teal-100 rounded-2xl p-7">
+                        <div className=" rounded-2xl p-7">
                             <div className="h-11 w-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-5">
                                 <Building2 size={22} />
                             </div>

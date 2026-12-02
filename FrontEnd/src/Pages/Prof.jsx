@@ -1,13 +1,15 @@
 import { Link, useLocation } from "react-router-dom";
 
 const links = [
-    { to: "/costumers", label: "Customers" },
-    { to: "/products", label: "Products" },
-    { to: "/categories", label: "Categories" },
-    { to: "/work-Schedules", label: "Work Schedule" },
-    { to: "/reminders", label: "Reminders" },
+    { to: "/Users", label: "Users" },
+    { to: "/costumers", label: "Costumers" },
+    { to: "/pharmacists", label: "Pharmacies" },
+    { to: "/branches", label: "Branches" },
+    { to: "/medicines", label: "Medicines" },
+    { to: "/favorites", label: "Favorites" },
+    { to: "/reports", label: "Reports" },
     { to: "/contacts", label: "Contacts" },
-    { to: "/reviews", label: "Reviews" },
+    { to: "/reminders", label: "Reminders" },
 
 ];
 
@@ -37,10 +39,8 @@ export default function Profile() {
                     <Link
                         key={item.to}
                         to={item.to}
-                        className={`block rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${pathname === item.to
-                            ? "bg-teal-50 text-teal-800 font-semibold"
-                            : "text-slate-600 hover:bg-teal-50/60 hover:text-teal-700"
-                            }`}
+                        className="block rounded-xl px-3.5 py-2.5 text-sm font-medium transition
+                            text-teal-800 font-semibold"
                     >
                         {item.label}
                     </Link>
@@ -49,3 +49,4 @@ export default function Profile() {
         </aside>
     );
 }
+
