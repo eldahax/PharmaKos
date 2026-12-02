@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { Pill, Building2, ArrowUpRight } from "lucide-react";
+import { Pill, } from "lucide-react";
 
 function Landing() {
   return (
-    <div className="min-h-screen  text-slate-800 flex flex-col justify-between">
+    <div className="  text-slate-800 flex flex-col justify-between">
       <header className="max-w-6xl w-full mx-auto px-5 sm:px-8 pt-6 pb-4 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
           <span className="h-9 w-9 rounded-lg bg-teal-600 text-white flex items-center justify-center">
@@ -46,28 +46,14 @@ function Landing() {
             account.
           </p>
 
-          <div className="pt-2 border-t border-teal-900/10 grid grid-cols-2 gap-6 max-w-md text-sm">
-            <div>
-              <p className="font-semibold text-slate-900">Distance first</p>
-              <p className="text-slate-500 mt-0.5">
-                Nearest branches shown with live stock status.
-              </p>
-            </div>
-            <div>
-              <p className="font-semibold text-slate-900">Multi-branch ready</p>
-              <p className="text-slate-500 mt-0.5">
-                One owner login for single or multiple locations.
-              </p>
-            </div>
-          </div>
+
         </div>
 
         <div className="lg:col-span-6 space-y-4">
-          <div className="bg-white rounded-2xl border border-teal-100 p-6 sm:p-7">
+          <div className="bg-white rounded-2xl p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 mb-1">
-                  <Pill size={14} />
                   Patient
                 </span>
                 <h2 className="text-xl font-bold text-slate-900">
@@ -79,7 +65,6 @@ function Landing() {
                 className="shrink-0 inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition"
               >
                 <span>Log in</span>
-                <ArrowUpRight size={16} />
               </Link>
             </div>
 
@@ -89,25 +74,24 @@ function Landing() {
             </p>
 
             <div className="text-xs text-slate-500">
-              No account yet?{" "}
+              No account yet?
               <Link
                 to="/register"
                 className="text-teal-700 font-semibold hover:underline"
               >
-                Create patient account
+                Create  account
               </Link>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-teal-100 p-6 sm:p-7">
+          <div className="bg-white rounded-2xl p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 mb-1">
-                  <Building2 size={14} />
                   Pharmacy
                 </span>
                 <h2 className="text-xl font-bold text-slate-900">
-                  Manage pharmacy &amp; stock
+                  Manage pharmacy & stock
                 </h2>
               </div>
               <Link
@@ -115,7 +99,6 @@ function Landing() {
                 className="shrink-0 inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition"
               >
                 <span>Log in</span>
-                <ArrowUpRight size={16} />
               </Link>
             </div>
 
@@ -125,21 +108,19 @@ function Landing() {
             </p>
 
             <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <span className="text-xs text-slate-500">
-                New pharmacy or chain?
-              </span>
+
               <Link
                 to="/pharmacy-register"
                 className="text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
               >
-                Sign up as a pharmacy →
+                Sign up as a pharmacy
               </Link>
             </div>
           </div>
         </div>
       </main>
 
-   
+
     </div>
   );
 }
