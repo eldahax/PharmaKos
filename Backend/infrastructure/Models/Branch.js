@@ -1,60 +1,60 @@
-const {DataTypes,Model} = require("sequelize");
+const { DataTypes, Model } = require("sequelize");
 
-module.exports = (sequelize) =>{
-    class Branch extends Model {}
+module.exports = (sequelize) => {
+    class Branch extends Model { }
 
     Branch.init(
         {
-            branch_id:{
+            branch_id: {
                 type: DataTypes.INTEGER,
-                primaryKey:true,
-                autoIncrement:true,
+                primaryKey: true,
+                autoIncrement: true,
             },
 
-            branch_name:{
+            branch_name: {
                 type: DataTypes.STRING(150),
-                allowNull:false,
+                allowNull: false,
             },
 
-            license:{
+            license: {
                 type: DataTypes.INTEGER,
-                allowNull:false,
+                allowNull: false,
             },
 
-            is_active:{
+            is_active: {
                 type: DataTypes.BOOLEAN,
                 allowNull: false,
-                defaultValue:true,
+                defaultValue: true,
             },
 
-            address:{
-                type:DataTypes.STRING(255),
+            address: {
+                type: DataTypes.STRING(255),
                 allowNull: false,
             },
 
-            phone_number:{
-                type:DataTypes.STRING(30),
-                allowNull:false,
+            phone_number: {
+                type: DataTypes.STRING(30),
+                allowNull: false,
             },
 
-            license_image:{
-                type:DataTypes.STRING(255),
-                allowNull:true,
+            license_image: {
+                type: DataTypes.STRING(255),
+                allowNull: true,
             },
 
-            pharmacy_id:{
-                type:DataTypes.INTEGER,
-                allowNull:false,
-                references:{
-                    model:"Pharmacies",
-                    key:"license_number",
+            pharmacy_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                references: {
+                    model: "Pharmacies",
+                    key: "license_id",
                 },
             },
         },
         {
             sequelize,
-            modelName:"Branch",
-            tableName:"Branches",
+            modelName: "Branch",
+            tableName: "Branches",
         }
     );
 

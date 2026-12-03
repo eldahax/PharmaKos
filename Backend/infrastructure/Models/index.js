@@ -4,8 +4,13 @@ const { Sequelize } = require("sequelize");
 const User = require("./User")(sequelize);
 const Role = require("./Role")(sequelize);
 const UserRole = require("./UserRole")(sequelize);
-const Pharmacist=require("./Pharmacist")(sequelize)
+const Pharmacist = require("./Pharmacist")(sequelize)
 const Administrator = require("./Administrator")(sequelize);
+const Pharmacy = require("./Pharmacy")(sequelize);
+const Branch = require("./Branch")(sequelize);
+const Category = require("./Category")(sequelize);
+const Medicine = require("./Medicine")(sequelize);
+
 User.belongsToMany(Role, {
     through: UserRole,
     foreignKey: "user_id",
@@ -25,9 +30,9 @@ Role.hasMany(UserRole, { foreignKey: "role_id", as: "roleUsers" });
 
 UserRole.belongsTo(User, { foreignKey: "user_id" });
 UserRole.belongsTo(Role, { foreignKey: "role_id" });
-User.hasOne(Pharmacist, {foreignKey: "user_id",as: "pharmacist"});
+User.hasOne(Pharmacist, { foreignKey: "user_id", as: "pharmacist" });
 
-Pharmacist.belongsTo(User, {foreignKey: "user_id",as: "user"});
+Pharmacist.belongsTo(User, { foreignKey: "user_id", as: "user" });
 User.hasOne(Administrator, {
     foreignKey: "user_id",
     as: "administrator"
@@ -37,4 +42,26 @@ Administrator.belongsTo(User, {
     foreignKey: "user_id",
     as: "user"
 });
-module.exports = { sequelize, Sequelize, User, Role, UserRole ,Pharmacist,Administrator};
+
+Pharmacy.hasMany(Branch, {
+    foreignKey: "pharmacy_id",
+    sourceKey: "license_id",
+    as: "branches"
+});
+
+Branch.belongsTo(Pharmacy, {
+    foreignKey: "pharmacy_id",
+    targetKey: "license_id",
+    as: "pharmacy"
+});
+
+Category.hasMany(Medicine, {
+    foreignKey: "category_id",
+    as: "medicines"
+});
+
+Medicine.belongsTo(Category, {
+    foreignKey: "category_id",
+    as: "category"
+});
+module.exports = { sequelize, Sequelize, User, Role, UserRole, Pharmacist, Administrator,   Pharmacy,Branch, Category,Medicine};
