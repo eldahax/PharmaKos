@@ -1,15 +1,21 @@
-
 const sequelize = require("../Database/database");
+
 const { Sequelize } = require("sequelize");
+
 const User = require("./User")(sequelize);
 const Role = require("./Role")(sequelize);
 const UserRole = require("./UserRole")(sequelize);
-const Pharmacist = require("./Pharmacist")(sequelize)
+const Pharmacist = require("./Pharmacist")(sequelize);
 const Administrator = require("./Administrator")(sequelize);
 const Pharmacy = require("./Pharmacy")(sequelize);
 const Branch = require("./Branch")(sequelize);
 const Category = require("./Category")(sequelize);
 const Medicine = require("./Medicine")(sequelize);
+const Favorite = require("./Favorite")(sequelize);
+const Report = require("./Report")(sequelize);
+const Reminder = require("./Reminder")(sequelize);
+const Customer = require("./Customer")(sequelize);
+
 
 User.belongsToMany(Role, {
     through: UserRole,
@@ -30,9 +36,10 @@ Role.hasMany(UserRole, { foreignKey: "role_id", as: "roleUsers" });
 
 UserRole.belongsTo(User, { foreignKey: "user_id" });
 UserRole.belongsTo(Role, { foreignKey: "role_id" });
-User.hasOne(Pharmacist, { foreignKey: "user_id", as: "pharmacist" });
 
+User.hasOne(Pharmacist, { foreignKey: "user_id", as: "pharmacist" });
 Pharmacist.belongsTo(User, { foreignKey: "user_id", as: "user" });
+
 User.hasOne(Administrator, {
     foreignKey: "user_id",
     as: "administrator"
@@ -42,6 +49,17 @@ Administrator.belongsTo(User, {
     foreignKey: "user_id",
     as: "user"
 });
+
+User.hasOne(Customer, {
+    foreignKey: "user_id",
+    as: "customer"
+});
+
+Customer.belongsTo(User, {
+    foreignKey: "user_id",
+    as: "user"
+});
+
 
 Pharmacy.hasMany(Branch, {
     foreignKey: "pharmacy_id",
@@ -55,6 +73,7 @@ Branch.belongsTo(Pharmacy, {
     as: "pharmacy"
 });
 
+
 Category.hasMany(Medicine, {
     foreignKey: "category_id",
     as: "medicines"
@@ -64,4 +83,78 @@ Medicine.belongsTo(Category, {
     foreignKey: "category_id",
     as: "category"
 });
-module.exports = { sequelize, Sequelize, User, Role, UserRole, Pharmacist, Administrator,   Pharmacy,Branch, Category,Medicine};
+
+
+Medicine.belongsToMany(User, {
+    through: Favorite,
+    foreignKey: "medicine_id",
+    otherKey: "user_id",
+    as: "users"
+});
+
+User.belongsToMany(Medicine, {
+    through: Favorite,
+    foreignKey: "user_id",
+    otherKey: "medicine_id",
+    as: "favoriteMedicines"
+});
+
+User.hasMany(Favorite, {
+    foreignKey: "user_id",
+    as: "favorites"
+});
+
+Medicine.hasMany(Favorite, {
+    foreignKey: "medicine_id",
+    as: "medicineFavorites"
+});
+
+Favorite.belongsTo(User, {
+    foreignKey: "user_id",
+    as: "user"
+});
+
+Favorite.belongsTo(Medicine, {
+    foreignKey: "medicine_id",
+    as: "medicine"
+});
+
+
+Customer.hasMany(Report, {
+    foreignKey: "customer_id",
+    as: "reports"
+});
+
+Report.belongsTo(Customer, {
+    foreignKey: "customer_id",
+    as: "customer"
+});
+
+Customer.hasMany(Reminder, {
+    foreignKey: "customer_id",
+    as: "reminders"
+});
+
+Reminder.belongsTo(Customer, {
+    foreignKey: "customer_id",
+    as: "customer"
+});
+
+
+module.exports = {
+    sequelize,
+    Sequelize,
+    User,
+    Role,
+    UserRole,
+    Pharmacist,
+    Administrator,
+    Pharmacy,
+    Branch,
+    Category,
+    Medicine,
+    Favorite,
+    Report,
+    Reminder,
+    Customer
+};
