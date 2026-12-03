@@ -35,22 +35,29 @@ module.exports ={
         allowNull: true,
       },
       pharmacy_id: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-        references: {
-          model:"Pharmacies",
-          key:"license_number",
-        },
-        onUpdate:"CASCADE",
-        onDelete:"RESTRICT",
-      },
+                type: Sequelize.INTEGER,
+                allowNull: false,
+                references: {
+                    model: "Pharmacies",
+                    key: "license_id",
+                },
+                onUpdate: "CASCADE",
+                onDelete: "RESTRICT",
+            },
 
-      createdAt: {type: Sequelize.DATE,allowNull: false},
-      updatedAt:{type: Sequelize.DATE,allowNull: false}
-    });
-  },
+            createdAt: {
+                type: Sequelize.DATE,
+                allowNull: false,
+            },
 
-  async down(queryInterface) {
-    await queryInterface.dropTable("Branches");
-  },
+            updatedAt: {
+                type: Sequelize.DATE,
+                allowNull: false,
+            }
+        });
+    },
+
+    async down(queryInterface) {
+        await queryInterface.dropTable("Branches");
+    },
 };
