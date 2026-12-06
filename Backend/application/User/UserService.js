@@ -30,6 +30,25 @@ class UserService {
         return createdUser.getUserData();
     }
 
+    async createUser(data, roleName) {
+        const existingUser = await this.userRepository.findByEmail(data.email);
+
+        if (existingUser) {
+            throw new Error("Email is already registered");
+        }
+
+        const password_hash = await this.authService.hashPassword(data.password);
+
+        const user = new User({
+            first_name: data.first_name,
+            last_name: data.last_name,
+            email: data.email,
+            password_hash
+        });
+
+        return await this.userRepository.create(user, roleName);
+    }
+    
     async login(email, password) {
         if (!email || !password) {
             throw new Error("Email and password are required");

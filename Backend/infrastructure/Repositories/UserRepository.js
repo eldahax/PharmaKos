@@ -3,6 +3,7 @@ const User = require("../../domain/Entity/User");
 
 class UserRepository {
     async create(user, roleName) {
+           console.log("Received roleName:", roleName);
         const role = await Role.findOne({ where: { role_name: roleName } });
 
         if (!role) throw new Error("Role not found");
