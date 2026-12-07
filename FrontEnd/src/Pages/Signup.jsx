@@ -1,6 +1,7 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Pill, Eye, EyeOff } from "lucide-react";
+import { Pill } from "lucide-react";
 import api from "../services/api";
 
 const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s'-]{2,50}$/;
@@ -11,7 +12,9 @@ const initialFormData = {
   first_name: "",
   last_name: "",
   email: "",
-  password: ""
+  address: "",
+  password: "",
+  confirmPassword: ""
 };
 
 function Register() {
@@ -20,7 +23,6 @@ function Register() {
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -56,10 +58,20 @@ function Register() {
       newErrors.email = "Please enter a valid email";
     }
 
+    if (!formData.address.trim()) {
+      newErrors.address = "Address is required";
+    }
+
     if (!password.trim()) {
       newErrors.password = "Password is required";
     } else if (!passwordRegex.test(password)) {
       newErrors.password = "Password must be at least 8 characters";
+    }
+
+    if (!formData.confirmPassword) {
+      newErrors.confirmPassword = "Please confirm your password";
+    } else if (formData.confirmPassword !== password) {
+      newErrors.confirmPassword = "Passwords do not match";
     }
 
     setErrors(newErrors);
@@ -79,6 +91,7 @@ function Register() {
         first_name: formData.first_name.trim(),
         last_name: formData.last_name.trim(),
         email: formData.email.trim().toLowerCase(),
+        address: formData.address.trim(),
         password: formData.password
       });
 
@@ -178,6 +191,27 @@ function Register() {
 
         <div className="mb-5">
           <label className="block text-sm font-medium text-slate-700 mb-2">
+            Address
+          </label>
+
+          <input
+            type="text"
+            name="address"
+            placeholder="Enter your address"
+            value={formData.address}
+            onChange={handleChange}
+            className={inputClass("address")}
+          />
+
+          {errors.address && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.address}
+            </p>
+          )}
+        </div>
+
+        <div className="mb-5">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
             Password
           </label>
 
@@ -188,20 +222,46 @@ function Register() {
               }`}
           >
             <input
-              type={showPassword ? "text" : "password"}
+              type="password"
               name="password"
               placeholder="Enter your password"
               value={formData.password}
               onChange={handleChange}
               className="w-full p-3 outline-none rounded-lg text-slate-700"
             />
-
-
           </div>
 
           {errors.password && (
             <p className="text-red-500 text-sm mt-1">
               {errors.password}
+            </p>
+          )}
+        </div>
+
+        <div className="mb-5">
+          <label className="block text-sm font-medium text-slate-700 mb-2">
+            Confirm password
+          </label>
+
+          <div
+            className={`flex items-center border rounded-lg ${errors.confirmPassword
+                ? "border-red-400"
+                : "border-slate-200 focus-within:border-teal-500"
+              }`}
+          >
+            <input
+              type="password"
+              name="confirmPassword"
+              placeholder="Confirm your password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              className="w-full p-3 outline-none rounded-lg text-slate-700"
+            />
+          </div>
+
+          {errors.confirmPassword && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.confirmPassword}
             </p>
           )}
         </div>

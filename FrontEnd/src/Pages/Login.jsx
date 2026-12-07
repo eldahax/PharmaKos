@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -16,7 +17,6 @@ function Login() {
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -62,10 +62,11 @@ function Login() {
         password: formData.password
       });
 
-      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("accessToken", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
+      localStorage.setItem("refreshToken", res.data.refreshToken);
 
-      navigate("/profile");
+      navigate("/users");
     } catch (err) {
       setError(
         err.response?.data?.error ||
@@ -131,16 +132,13 @@ function Login() {
               }`}
           >
             <input
-              type={showPassword ? "text" : "password"}
+              type="password"
               name="password"
               placeholder="Enter your password"
               value={formData.password}
               onChange={handleChange}
               className="w-full p-3 outline-none rounded-lg text-slate-700"
             />
-
-
-
 
           </div>
 

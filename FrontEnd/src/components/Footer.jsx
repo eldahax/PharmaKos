@@ -1,6 +1,6 @@
 
 import { Link } from "react-router-dom";
-import { Pill, ArrowRight } from "lucide-react";
+import { Pill } from "lucide-react";
 
 function Footer() {
     return (
@@ -10,8 +10,8 @@ function Footer() {
 
                 <div className="lg:col-span-2">
                     <Link to="/" className="flex items-center gap-2">
-                        <div className="rounded-lg bg-teal-600 p-2 text-white">
-                            <Pill size={22} />
+                        <div className="rounded-lgp-2 text-teal-600">
+                            <Pill size={30} />
                         </div>
                         <span className="text-xl font-bold">PharmaKos</span>
                     </Link>
@@ -27,7 +27,6 @@ function Footer() {
                         className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:text-teal-800"
                     >
                         Learn more about us
-                        <ArrowRight size={16} />
                     </Link>
                 </div>
 
