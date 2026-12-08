@@ -3,27 +3,36 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./Pages/Login";
 import Register from "./Pages/Signup";
 import PharmacyLogin from "./Pages/PharmacyLogin";
-import PharmacyRegister from "./Pages/PharmacySignup";
+import PharmacyRegister from"./Pages/PharmacySignup";
 import Landing from "./Pages/landingPage";
 import Contact from "./Pages/Contact";
 import About from "./Pages/About";
 import Home from "./Pages/Home";
-import UserTable from "./Pages/Profile";
+import UserTable from "./Pages/Users";
+import AddPharmacist from "./Pages/addPharmacist";
+import CustomerTable from "./Pages/Customers";
+import PharmacistTable from "./Pages/Pharmacists";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/add" element={<AddPharmacist />} />
+
+ <Route path="/customers" element={<CustomerTable />} />
+  <Route path="/pharmacists" element={<PharmacistTable />} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
         <Route path="/login" element={<Login />} />
+        
+                <Route path="/users" element={<UserTable />} />
+
         <Route path="/register" element={<Register />} />
         <Route path="/pharmacy-login" element={<PharmacyLogin />} />
         <Route path="/pharmacy-register" element={<PharmacyRegister />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/about" element={<About />} />
         <Route path="/home" element={<Home />} />
-        <Route path="/costumers" element={<UserTable />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
