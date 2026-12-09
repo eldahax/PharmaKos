@@ -7,6 +7,11 @@ const pharmacistRouter = require("./presentation/Routes/PharmacistRouter");
 const medicineRouter = require("./presentation/Routes/MedicineRouter");
 const categoryRouter = require("./presentation/Routes/CategoryRouter");
 const customerRouter = require("./presentation/Routes/CustomerRouter");
+const favoriteRouter = require("./presentation/Routes/FavoriteRouter");
+const reportRouter = require("./presentation/Routes/ReportRouter");
+const reminderRouter = require("./presentation/Routes/ReminderRouter");
+const contactRouter = require("./presentation/Routes/ContactRouter");
+
 
 const app = express();
 
@@ -22,5 +27,10 @@ app.use("/api/pharmacists", pharmacistRouter);
 app.use("/api/medicines", medicineRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/customers", customerRouter);
+app.use("/api/favorites", favoriteRouter);
+app.use("/api/reports", reportRouter);
+app.use("/api/reminders", reminderRouter);
+app.use("/api/contacts", contactRouter);
+
 
 module.exports = app;
