@@ -12,6 +12,10 @@ import UserTable from "./Pages/Users";
 import AddPharmacist from "./Pages/addPharmacist";
 import CustomerTable from "./Pages/Customers";
 import PharmacistTable from "./Pages/Pharmacists";
+import CategoryTable from "./Pages/Categories";
+import MedicineTable from "./Pages/Medicines";
+import PharmacyTable from "./Pages/Pharmacies";
+import BranchTable from "./Pages/Branches";
 
 function App() {
   return (
@@ -30,6 +34,10 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/pharmacy-login" element={<PharmacyLogin />} />
         <Route path="/pharmacy-register" element={<PharmacyRegister />} />
+        <Route path="/categories" element={<CategoryTable />} />
+        <Route path="/medicines" element={<MedicineTable />} />
+        <Route path="/pharmacies" element={<PharmacyTable />} />
+        <Route path="/branches" element={<BranchTable />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/about" element={<About />} />
         <Route path="/home" element={<Home />} />
