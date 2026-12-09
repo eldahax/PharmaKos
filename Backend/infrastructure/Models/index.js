@@ -15,6 +15,7 @@ const Favorite = require("./Favorite")(sequelize);
 const Report = require("./Report")(sequelize);
 const Reminder = require("./Reminder")(sequelize);
 const Customer = require("./Customer")(sequelize);
+const Contact = require("./Contact")(sequelize);
 
 
 User.belongsToMany(Role, {
