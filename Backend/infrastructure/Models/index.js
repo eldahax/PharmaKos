@@ -11,6 +11,7 @@ const Pharmacy = require("./Pharmacy")(sequelize);
 const Branch = require("./Branch")(sequelize);
 const Category = require("./Category")(sequelize);
 const Medicine = require("./Medicine")(sequelize);
+const BranchMedicine = require("./BranchMedicine")(sequelize);
 const Favorite = require("./Favorite")(sequelize);
 const Report = require("./Report")(sequelize);
 const Reminder = require("./Reminder")(sequelize);
@@ -84,6 +85,42 @@ Category.hasMany(Medicine, {
 Medicine.belongsTo(Category, {
     foreignKey: "category_id",
     as: "category"
+});
+
+Branch.belongsToMany(Medicine, {
+    through: BranchMedicine,
+    foreignKey: "branch_id",
+    otherKey: "medicine_id",
+    as: "medicines"
+});
+
+Medicine.belongsToMany(Branch, {
+    through: BranchMedicine,
+    foreignKey: "medicine_id",
+    otherKey: "branch_id",
+    as: "branches"
+});
+
+
+Branch.hasMany(BranchMedicine, {
+    foreignKey: "branch_id",
+    as: "branchMedicines"
+});
+
+BranchMedicine.belongsTo(Branch, {
+    foreignKey: "branch_id",
+    as: "branch"
+});
+
+
+Medicine.hasMany(BranchMedicine, {
+    foreignKey: "medicine_id",
+    as: "branchMedicines"
+});
+
+BranchMedicine.belongsTo(Medicine, {
+    foreignKey: "medicine_id",
+    as: "medicine"
 });
 
 
@@ -166,6 +203,7 @@ module.exports = {
     Branch,
     Category,
     Medicine,
+    BranchMedicine,
     Favorite,
     Report,
     Reminder,
