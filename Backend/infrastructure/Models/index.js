@@ -16,6 +16,7 @@ const Report = require("./Report")(sequelize);
 const Reminder = require("./Reminder")(sequelize);
 const Customer = require("./Customer")(sequelize);
 const Contact = require("./Contact")(sequelize);
+const WorkSchedule = require("./WorkSchedule")(sequelize);
 
 
 User.belongsToMany(Role, {
@@ -141,6 +142,17 @@ Reminder.belongsTo(Customer, {
     as: "customer"
 });
 
+Branch.hasMany(WorkSchedule, {
+    foreignKey: "branch_id",
+    as: "workSchedules"
+});
+
+WorkSchedule.belongsTo(Branch, {
+    foreignKey: "branch_id",
+    as: "branch"
+});
+
+
 
 module.exports = {
     sequelize,
@@ -157,5 +169,6 @@ module.exports = {
     Favorite,
     Report,
     Reminder,
-    Customer
+    Customer,
+    WorkSchedule
 };
