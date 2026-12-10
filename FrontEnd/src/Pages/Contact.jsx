@@ -5,11 +5,9 @@ import Footer from "../Components/Footer";
 
 const name_regex = /^[A-Za-zÀ-ÿ\s'-]{2,80}$/;
 const email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const pharmacy_regex = /^[A-Za-z0-9À-ÿ\s&.,-]{2,120}$/;
 
 function Contact() {
-    const [role, setRole] = useState("patient");
-    const [form, setForm] = useState({ name: "", email: "", pharmacyName: "", message: "" });
+    const [form, setForm] = useState({ name: "", email: "", message: "" });
     const [errors, setErrors] = useState({});
     const [submitted, setSubmitted] = useState(false);
 
@@ -17,8 +15,6 @@ function Contact() {
         const e = {};
         if (!name_regex.test(form.name.trim())) e.name = "Enter a valid name (letters only, min 2).";
         if (!email_regex.test(form.email.trim())) e.email = "Enter a valid email address.";
-        if (role === "pharmacy" && !pharmacy_regex.test(form.pharmacyName.trim()))
-            e.pharmacyName = "Enter a valid pharmacy name.";
         if (form.message.trim().length < 10) e.message = "Message must be at least 10 characters.";
         return e;
     };
@@ -39,7 +35,7 @@ function Contact() {
     const resetForm = () => {
         setSubmitted(false);
         setErrors({});
-        setForm({ name: "", email: "", pharmacyName: "", message: "" });
+        setForm({ name: "", email: "", message: "" });
     };
 
     const inputClass = (err) =>
@@ -118,36 +114,7 @@ function Contact() {
                             </div>
                         ) : (
                             <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                                <div>
-                                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                                        I am reaching out as a
-                                    </label>
-                                    <div className="grid grid-cols-2 gap-2.5 p-1 bg-slate-50 rounded-xl border border-slate-200/70">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setRole("patient");
-                                                setErrors((prev) => ({ ...prev, pharmacyName: "" }));
-                                            }}
-                                            className={`py-2 px-3 rounded-lg text-sm font-semibold transition ${role === "patient"
-                                                ? "bg-white text-teal-700 shadow-xs border border-teal-100"
-                                                : "text-slate-600 hover:text-slate-900"
-                                                }`}
-                                        >
-                                            Patient
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setRole("pharmacy")}
-                                            className={`py-2 px-3 rounded-lg text-sm font-semibold transition ${role === "pharmacy"
-                                                ? "bg-white text-slate-900 shadow-xs border border-slate-200"
-                                                : "text-slate-600 hover:text-slate-900"
-                                                }`}
-                                        >
-                                            Pharmacy / Chain
-                                        </button>
-                                    </div>
-                                </div>
+
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
@@ -182,24 +149,7 @@ function Contact() {
                                     </div>
                                 </div>
 
-                                {role === "pharmacy" && (
-                                    <div>
-                                        <label htmlFor="pharmacyName" className="block text-sm font-medium text-slate-700 mb-1.5">
-                                            Pharmacy name &amp; number of branches
-                                        </label>
-                                        <input
-                                            id="pharmacyName"
-                                            name="pharmacyName"
-                                            value={form.pharmacyName}
-                                            onChange={handleChange}
-                                            placeholder="e.g. Barnatore Alba — 3 branches"
-                                            className={inputClass(errors.pharmacyName)}
-                                        />
-                                        {errors.pharmacyName && (
-                                            <p className="mt-1 text-xs text-red-600">{errors.pharmacyName}</p>
-                                        )}
-                                    </div>
-                                )}
+
 
                                 <div>
                                     <label htmlFor="message" className="block text-sm font-medium text-slate-700 mb-1.5">
@@ -211,11 +161,7 @@ function Contact() {
                                         rows={4}
                                         value={form.message}
                                         onChange={handleChange}
-                                        placeholder={
-                                            role === "patient"
-                                                ? "Let us know if a pharmacy listing looks outdated or if you need help with your account..."
-                                                : "Tell us about your pharmacy setup or any questions about managing stock..."
-                                        }
+                                        placeholder="Let us know how we can help you..."
                                         className={`${inputClass(errors.message)} resize-none`}
                                     />
                                     {errors.message && <p className="mt-1 text-xs text-red-600">{errors.message}</p>}
@@ -227,10 +173,7 @@ function Contact() {
                                     </p>
                                     <button
                                         type="submit"
-                                        className={`shrink-0 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer ${role === "patient"
-                                            ? "bg-teal-600 hover:bg-teal-700"
-                                            : "bg-slate-900 hover:bg-slate-800"
-                                            }`}
+                                        className="shrink-0 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition cursor-pointer bg-teal-600 hover:bg-teal-700"
                                     >
                                         Send message
                                     </button>

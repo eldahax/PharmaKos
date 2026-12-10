@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./Pages/Login";
 import Register from "./Pages/Signup";
 import PharmacyLogin from "./Pages/PharmacyLogin";
-import PharmacyRegister from"./Pages/PharmacySignup";
+import PharmacyRegister from "./Pages/PharmacySignup";
 import Landing from "./Pages/landingPage";
 import Contact from "./Pages/Contact";
 import About from "./Pages/About";
@@ -12,10 +12,14 @@ import UserTable from "./Pages/Users";
 import AddPharmacist from "./Pages/addPharmacist";
 import CustomerTable from "./Pages/Customers";
 import PharmacistTable from "./Pages/Pharmacists";
-import CategoryTable from "./Pages/Categories";
-import MedicineTable from "./Pages/Medicines";
-import PharmacyTable from "./Pages/Pharmacies";
-import BranchTable from "./Pages/Branches";
+import CategoryTable from "./Pages/CategoryTable";
+import MedicineTable from "./Pages/MedicineTable";
+import PharmacyTable from "./Pages/PharmacyTable";
+import BranchTable from "./Pages/BranchTable";
+import FavoriteTable from "./Pages/FavoriteTable";
+import ReportTable from "./Pages/ReportTable";
+import ReminderTable from "./Pages/ReminderTable";
+import ContactTable from "./Pages/ContactTable";
 
 function App() {
   return (
@@ -24,12 +28,12 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/add" element={<AddPharmacist />} />
 
- <Route path="/customers" element={<CustomerTable />} />
-  <Route path="/pharmacists" element={<PharmacistTable />} />
+        <Route path="/customers" element={<CustomerTable />} />
+        <Route path="/pharmacists" element={<PharmacistTable />} />
         <Route path="/landing" element={<Navigate to="/" replace />} />
         <Route path="/login" element={<Login />} />
-        
-                <Route path="/users" element={<UserTable />} />
+
+        <Route path="/users" element={<UserTable />} />
 
         <Route path="/register" element={<Register />} />
         <Route path="/pharmacy-login" element={<PharmacyLogin />} />
@@ -38,6 +42,10 @@ function App() {
         <Route path="/medicines" element={<MedicineTable />} />
         <Route path="/pharmacies" element={<PharmacyTable />} />
         <Route path="/branches" element={<BranchTable />} />
+        <Route path="/favorites" element={<FavoriteTable />} />
+        <Route path="/reports" element={<ReportTable />} />
+        <Route path="/reminders" element={<ReminderTable />} />
+        <Route path="/contacts" element={<ContactTable />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/about" element={<About />} />
         <Route path="/home" element={<Home />} />
