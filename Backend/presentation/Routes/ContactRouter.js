@@ -3,6 +3,7 @@ const ContactController = require("../Controllers/ContactController");
 
 const router = express.Router();
 const contactController = new ContactController();
+const auth = require("../Middlewear/auth");
 
 router.post("/", auth, contactController.createContact);
 
