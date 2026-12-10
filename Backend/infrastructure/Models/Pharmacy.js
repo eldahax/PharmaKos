@@ -1,7 +1,7 @@
 const {DataTypes,Model} = require("sequelize");
 
 module.exports = (sequelize) =>{
-    class Pharmacy extends Model {}
+   class Pharmacy extends Model {}
 
     Pharmacy.init(
         {
@@ -14,6 +14,11 @@ module.exports = (sequelize) =>{
             name:{
                 type: DataTypes.STRING(150),
                 allowNull: false,
+            },
+            user_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                unique: true
             },
 
             business_number:{

@@ -16,6 +16,14 @@ module.exports = (sequelize) => {
                 allowNull: false,
                 unique: true
             },
+            branch_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                references: {
+                    model: "Branches",
+                    key: "branch_id"
+                }
+            },
             status: {
                 type: DataTypes.ENUM("pending", "approved", "rejected"),
                 allowNull: false,
