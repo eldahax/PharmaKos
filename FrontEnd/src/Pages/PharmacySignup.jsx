@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { Upload, X, Trash2, MapPin, Plus } from "lucide-react";
 
 function PharmacyRegister() {
   const navigate = useNavigate();
@@ -183,6 +184,7 @@ function PharmacyRegister() {
     }
 
     setLicenseFile(file);
+
     setErrors({
       ...errors,
       license: ""
@@ -282,6 +284,28 @@ function PharmacyRegister() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleAdd = async (data) => {
+    try {
+      await api.post("/pharmacies/register", data, {
+        headers: {
+          "Content-Type": "multipart/form-data"
+        }
+      });
+
+      alert("Pharmacy registered successfully");
+      navigate("/pharmacy-login");
+
+    } catch (error) {
+      console.error("ADD PHARMACY ERROR:", error);
+
+      setError(
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Could not register pharmacy"
+      );
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -310,19 +334,8 @@ function PharmacyRegister() {
       payload.append("license_document", licenseFile);
       payload.append("branches", JSON.stringify(formattedBranches));
 
-      await api.post("/pharmacies/register", payload, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      });
+      await handleAdd(payload);
 
-      navigate("/pharmacy-login");
-    } catch (err) {
-      setError(
-        err.response?.data?.error ||
-        err.response?.data?.message ||
-        "Registration failed"
-      );
     } finally {
       setLoading(false);
     }
@@ -412,8 +425,6 @@ function PharmacyRegister() {
                 className="w-full px-3.5 py-2.5 text-sm outline-none rounded-lg"
                 placeholder="Minimum 8 characters"
               />
-
-
             </div>
 
             {errors.password && (
@@ -500,7 +511,7 @@ function PharmacyRegister() {
           </div>
         </div>
 
-        <div className=" pt-4 mb-5">
+        <div className="pt-4 mb-5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium">Do you have multiple branches?</p>
