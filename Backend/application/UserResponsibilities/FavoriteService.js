@@ -27,13 +27,27 @@ class FavoriteService {
 
         const createdFavorite = await this.favoriteRepository.create(favorite);
 
-        return createdFavorite.getFavoriteData();
+        return createdFavorite;
     }
 
     async getAllFavorites() {
         const favorites = await this.favoriteRepository.findAll();
 
-        return favorites.map(favorite => favorite.getFavoriteData());
+        return favorites.map(favorite => ({
+            user_id: favorite.user_id,
+            medicine_id: favorite.medicine_id,
+
+            user: favorite.user ? {
+                user_id: favorite.user.user_id,
+                first_name: favorite.user.first_name,
+                last_name: favorite.user.last_name
+            } : null,
+
+            medicine: favorite.medicine ? {
+                medicine_id: favorite.medicine.medicine_id,
+                name: favorite.medicine.name
+            } : null
+        }));
     }
 
     async getFavorite(user_id, medicine_id) {
@@ -52,7 +66,12 @@ class FavoriteService {
     async getFavoriteById(user_id, medicine_id) {
         const favorite = await this.getFavorite(user_id, medicine_id);
 
-        return favorite.getFavoriteData();
+        return {
+            user_id: favorite.user_id,
+            medicine_id: favorite.medicine_id,
+            user: favorite.user,
+            medicine: favorite.medicine
+        };
     }
 
     async deleteFavorite(user_id, medicine_id) {
@@ -65,7 +84,9 @@ class FavoriteService {
             throw new Error("Favorite not found");
         }
 
-        return { message: "Favorite deleted successfully" };
+        return {
+            message: "Favorite deleted successfully"
+        };
     }
 }
 

@@ -21,6 +21,8 @@ import ReportTable from "./Pages/ReportTable";
 import ReminderTable from "./Pages/ReminderTable";
 import ContactTable from "./Pages/ContactTable";
 import PharmacyFront from "./Pages/PharmaciesFront";
+import Medicines from "./Pages/Medicines";
+
 function App() {
   return (
     <BrowserRouter>
@@ -34,6 +36,7 @@ function App() {
         <Route path="/login" element={<Login />} />
 
         <Route path="/users" element={<UserTable />} />
+        <Route path="/medicines-" element={<Medicines />} />
 
         <Route path="/register" element={<Register />} />
         <Route path="/pharmacy-login" element={<PharmacyLogin />} />

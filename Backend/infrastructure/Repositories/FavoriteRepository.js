@@ -1,26 +1,37 @@
-const { Favorite: FavoriteModel } = require("../Models");
-const Favorite = require("../../domain/Entity/Favorite");
+const {
+    Favorite: FavoriteModel,
+    User,
+    Medicine
+} = require("../Models");
 
 class FavoriteRepository {
+
     async create(favorite) {
         const createdFavorite = await FavoriteModel.create({
             user_id: favorite.user_id,
             medicine_id: favorite.medicine_id
         });
 
-        return new Favorite({
-            user_id: createdFavorite.user_id,
-            medicine_id: createdFavorite.medicine_id
-        });
+        return createdFavorite;
     }
 
     async findAll() {
-        const favorites = await FavoriteModel.findAll();
+        const favorites = await FavoriteModel.findAll({
+            include: [
+                {
+                    model: User,
+                    as: "user",
+                    attributes: ["user_id", "first_name", "last_name"]
+                },
+                {
+                    model: Medicine,
+                    as: "medicine",
+                    attributes: ["medicine_id", "name"]
+                }
+            ]
+        });
 
-        return favorites.map(favorite => new Favorite({
-            user_id: favorite.user_id,
-            medicine_id: favorite.medicine_id
-        }));
+        return favorites;
     }
 
     async findById(user_id, medicine_id) {
@@ -28,15 +39,22 @@ class FavoriteRepository {
             where: {
                 user_id,
                 medicine_id
-            }
+            },
+            include: [
+                {
+                    model: User,
+                    as: "user",
+                    attributes: ["user_id", "first_name", "last_name"]
+                },
+                {
+                    model: Medicine,
+                    as: "medicine",
+                    attributes: ["medicine_id", "name"]
+                }
+            ]
         });
 
-        if (!favorite) return null;
-
-        return new Favorite({
-            user_id: favorite.user_id,
-            medicine_id: favorite.medicine_id
-        });
+        return favorite;
     }
 
     async delete(user_id, medicine_id) {
@@ -47,7 +65,9 @@ class FavoriteRepository {
             }
         });
 
-        if (!favorite) return false;
+        if (!favorite) {
+            return false;
+        }
 
         await favorite.destroy();
 
