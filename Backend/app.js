@@ -13,6 +13,7 @@ const favoriteRouter = require("./presentation/Routes/FavoriteRouter");
 const reportRouter = require("./presentation/Routes/ReportRouter");
 const reminderRouter = require("./presentation/Routes/ReminderRouter");
 const contactRouter = require("./presentation/Routes/ContactRouter");
+const branchMedicineRouter = require("./presentation/Routes/BranchMedicineRouter");
 
 
 const app = express();
@@ -35,6 +36,7 @@ app.use("/api/favorites", favoriteRouter);
 app.use("/api/reports", reportRouter);
 app.use("/api/reminders", reminderRouter);
 app.use("/api/contacts", contactRouter);
+app.use("/api/branch-medicines", branchMedicineRouter);
 
 
 module.exports = app;
