@@ -33,7 +33,6 @@ export default function BranchTable() {
             setAddingBranch(false);
             alert("Branch added successfully");
         } catch (error) {
-            console.error("ADD BRANCH ERROR:", error);
             alert(
                 error.response?.data?.message ||
                 error.response?.data?.error ||
@@ -54,7 +53,6 @@ export default function BranchTable() {
 
             alert("Branch deleted successfully");
         } catch (error) {
-            console.error("DELETE BRANCH ERROR:", error);
             alert(
                 error.response?.data?.message ||
                 error.response?.data?.error ||
@@ -70,7 +68,6 @@ export default function BranchTable() {
             setEditingBranch(null);
             alert("Branch updated successfully");
         } catch (error) {
-            console.error("UPDATE BRANCH ERROR:", error);
             alert(
                 error.response?.data?.message ||
                 error.response?.data?.error ||

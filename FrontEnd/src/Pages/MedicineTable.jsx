@@ -15,7 +15,6 @@ export default function MedicineTable() {
             const response = await api.get("/medicines");
             setMedicines(response.data.data || response.data);
         } catch (error) {
-            console.error("FETCH MEDICINES ERROR:", error);
             alert(error.response?.data?.message || "Could not load medicines");
         } finally {
             setLoading(false);
@@ -35,8 +34,7 @@ export default function MedicineTable() {
 
             alert("Medicine added successfully");
         } catch (error) {
-            console.error("ADD MEDICINE ERROR:", error);
-            console.error("SERVER RESPONSE:", error.response?.data);
+        
 
             alert(
                 error.response?.data?.message ||
@@ -58,7 +56,7 @@ export default function MedicineTable() {
 
             alert("Medicine deleted successfully");
         } catch (error) {
-            console.error("DELETE MEDICINE ERROR:", error);
+
 
             alert(
                 error.response?.data?.message ||
@@ -76,7 +74,7 @@ export default function MedicineTable() {
 
             alert("Medicine updated successfully");
         } catch (error) {
-            console.error("UPDATE MEDICINE ERROR:", error);
+
 
             alert(
                 error.response?.data?.message ||

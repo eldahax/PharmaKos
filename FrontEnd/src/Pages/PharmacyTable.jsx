@@ -15,7 +15,6 @@ export default function PharmacyTable() {
             const response = await api.get("/pharmacies");
             setPharmacies(response.data.data || response.data);
         } catch (error) {
-            console.error("FETCH PHARMACIES ERROR:", error);
             alert(error.response?.data?.message || "Could not load pharmacies");
         } finally {
             setLoading(false);
@@ -70,7 +69,6 @@ export default function PharmacyTable() {
             setEditingPharmacy(null);
             alert("Pharmacy updated successfully");
         } catch (error) {
-            console.error("UPDATE PHARMACY ERROR:", error);
             alert(
                 error.response?.data?.message ||
                 error.response?.data?.error ||

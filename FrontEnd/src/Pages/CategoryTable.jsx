@@ -15,7 +15,6 @@ export default function CategoryTable() {
             const response = await api.get("/categories");
             setCategories(response.data.data || response.data);
         } catch (error) {
-            console.error("FETCH CATEGORY ERROR:", error);
             alert(error.response?.data?.message || "Could not load categories");
         } finally {
             setLoading(false);
@@ -38,10 +37,7 @@ export default function CategoryTable() {
 
             alert("Category added successfully");
         } catch (error) {
-            console.error("ADD CATEGORY ERROR:", error);
-            console.error("SERVER RESPONSE:", error.response?.data);
-            console.error("STATUS:", error.response?.status);
-
+       
             alert(
                 error.response?.data?.message ||
                 error.response?.data?.error ||
@@ -63,8 +59,7 @@ export default function CategoryTable() {
 
             alert("Category deleted successfully");
         } catch (error) {
-            console.error("DELETE CATEGORY ERROR:", error);
-            console.error("SERVER RESPONSE:", error.response?.data);
+         
 
             alert(
                 error.response?.data?.message ||
@@ -91,8 +86,7 @@ export default function CategoryTable() {
 
             alert("Category updated successfully");
         } catch (error) {
-            console.error("UPDATE CATEGORY ERROR:", error);
-            console.error("SERVER RESPONSE:", error.response?.data);
+         
 
             alert(
                 error.response?.data?.message ||

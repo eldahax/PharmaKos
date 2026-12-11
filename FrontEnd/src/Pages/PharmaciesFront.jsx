@@ -24,7 +24,7 @@ function Pharmacies() {
                     data.pharmacies || data.data || []
             );
         } catch (error) {
-            console.error(error);
+           
             setError("Failed to load pharmacies. Please try again.");
         } finally {
             setLoading(false);

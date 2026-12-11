@@ -296,7 +296,6 @@ function PharmacyRegister() {
       navigate("/pharmacy-login");
 
     } catch (error) {
-      console.error("ADD PHARMACY ERROR:", error);
 
       setError(
         error.response?.data?.message ||
