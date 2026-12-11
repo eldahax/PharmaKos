@@ -36,7 +36,7 @@ function Navbar() {
                         Home
                     </Link>
 
-                    <Link to="/pharmacies" className="text-slate-600 hover:text-teal-700">
+                    <Link to="/pharmacies-front" className="text-slate-600 hover:text-teal-700">
                         Pharmacies
                     </Link>
 

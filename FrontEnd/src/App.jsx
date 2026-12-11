@@ -20,7 +20,7 @@ import FavoriteTable from "./Pages/FavoriteTable";
 import ReportTable from "./Pages/ReportTable";
 import ReminderTable from "./Pages/ReminderTable";
 import ContactTable from "./Pages/ContactTable";
-
+import PharmacyFront from "./Pages/PharmaciesFront";
 function App() {
   return (
     <BrowserRouter>
@@ -41,6 +41,7 @@ function App() {
         <Route path="/categories" element={<CategoryTable />} />
         <Route path="/medicines" element={<MedicineTable />} />
         <Route path="/pharmacies" element={<PharmacyTable />} />
+        <Route path="/pharmacies-front" element={<PharmacyFront />} />
         <Route path="/branches" element={<BranchTable />} />
         <Route path="/favorites" element={<FavoriteTable />} />
         <Route path="/reports" element={<ReportTable />} />
