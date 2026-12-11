@@ -26,7 +26,7 @@ export default function FavoriteTable() {
             }
 
         } catch (error) {
-            console.error("FETCH FAVORITES ERROR:", error);
+
 
             alert(
                 error.response?.data?.message ||
@@ -62,7 +62,7 @@ export default function FavoriteTable() {
             alert("Favorite deleted successfully");
 
         } catch (error) {
-            console.error("DELETE FAVORITE ERROR:", error);
+
 
             alert(
                 error.response?.data?.message ||

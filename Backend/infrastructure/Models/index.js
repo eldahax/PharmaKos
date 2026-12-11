@@ -159,15 +159,27 @@ Favorite.belongsTo(Medicine, {
 });
 
 
-Customer.hasMany(Report, {
-    foreignKey: "customer_id",
-    as: "reports"
+
+Report.belongsTo(Medicine, {
+    foreignKey: "medicine_id",
+    as: "medicine",
+});
+
+Medicine.hasMany(Report, {
+    foreignKey: "medicine_id",
+    as: "reports",
 });
 
 Report.belongsTo(Customer, {
     foreignKey: "customer_id",
-    as: "customer"
+    as: "customer",
 });
+
+Customer.hasMany(Report, {
+    foreignKey: "customer_id",
+    as: "reports",
+});
+
 
 Customer.hasMany(Reminder, {
     foreignKey: "customer_id",
@@ -208,5 +220,6 @@ module.exports = {
     Report,
     Reminder,
     Customer,
+    Contact,
     WorkSchedule
 };

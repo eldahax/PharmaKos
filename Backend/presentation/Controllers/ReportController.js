@@ -1,4 +1,5 @@
 const ReportCrud = require("../../application/UserResponsibilities/ReportService");
+const { Customer } = require("../../infrastructure/Models");
 
 class ReportController {
     constructor() {
@@ -7,21 +8,38 @@ class ReportController {
 
     createReport = async (req, res) => {
         try {
-            const { report_type, description } = req.body;
-            const customer_id = req.user.customer_id;
+            const { report_type, description, medicine_id } = req.body;
+
+            const customer = await Customer.findOne({
+                where: {
+                    user_id: req.user.user_id
+                }
+            });
+
+            if (!customer) {
+                return res.status(404).json({
+                    message: "Customer profile not found"
+                });
+            }
 
             const report = await this.reportCrud.createReport({
                 report_type,
                 description,
-                customer_id
+                customer_id: customer.customer_id,
+                medicine_id
             });
 
             res.status(201).json({
                 message: "Report created successfully",
                 report
             });
+
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            console.error("CREATE REPORT ERROR:", error);
+
+            res.status(400).json({
+                message: error.message
+            });
         }
     };
 
@@ -31,7 +49,11 @@ class ReportController {
 
             res.status(200).json(reports);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            console.error("GET REPORTS ERROR:", error);
+
+            res.status(500).json({
+                message: error.message
+            });
         }
     };
 
@@ -41,19 +63,37 @@ class ReportController {
 
             res.status(200).json(report);
         } catch (error) {
-            res.status(404).json({ message: error.message });
+            res.status(404).json({
+                message: error.message
+            });
         }
     };
 
     getMyReports = async (req, res) => {
         try {
-            const customer_id = req.user.customer_id;
+            const customer = await Customer.findOne({
+                where: {
+                    user_id: req.user.user_id
+                }
+            });
 
-            const reports = await this.reportCrud.getReportsByCustomerId(customer_id);
+            if (!customer) {
+                return res.status(404).json({
+                    message: "Customer profile not found"
+                });
+            }
+
+            const reports = await this.reportCrud.getReportsByCustomerId(
+                customer.customer_id
+            );
 
             res.status(200).json(reports);
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            console.error("GET MY REPORTS ERROR:", error);
+
+            res.status(500).json({
+                message: error.message
+            });
         }
     };
 
@@ -69,7 +109,11 @@ class ReportController {
                 report
             });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            console.error("UPDATE REPORT ERROR:", error);
+
+            res.status(400).json({
+                message: error.message
+            });
         }
     };
 
@@ -79,7 +123,9 @@ class ReportController {
 
             res.status(200).json(result);
         } catch (error) {
-            res.status(404).json({ message: error.message });
+            res.status(404).json({
+                message: error.message
+            });
         }
     };
 }

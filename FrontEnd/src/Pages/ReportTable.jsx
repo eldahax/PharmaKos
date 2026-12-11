@@ -4,8 +4,8 @@ import Navbar from "../Components/Navbar";
 import api from "../services/api";
 
 export default function ReportTable() {
-
     const [reports, setReports] = useState([]);
+    const [medicines, setMedicines] = useState([]);
     const [editingReport, setEditingReport] = useState(null);
     const [addingReport, setAddingReport] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
@@ -14,10 +14,11 @@ export default function ReportTable() {
     const fetchReports = async () => {
         try {
             const response = await api.get("/reports");
+            const result = response.data.data || response.data;
 
-            setReports(response.data.data || response.data);
+            setReports(Array.isArray(result) ? result : []);
         } catch (error) {
-            console.error("FETCH REPORTS ERROR:", error);
+
 
             alert(
                 error.response?.data?.message ||
@@ -28,8 +29,24 @@ export default function ReportTable() {
         }
     };
 
+    const fetchMedicines = async () => {
+        try {
+            const response = await api.get("/medicines");
+            const result = response.data.data || response.data;
+
+            setMedicines(Array.isArray(result) ? result : []);
+        } catch (error) {
+
+            alert(
+                error.response?.data?.message ||
+                "Could not load medicines"
+            );
+        }
+    };
+
     useEffect(() => {
         fetchReports();
+        fetchMedicines();
     }, []);
 
     const handleAdd = async (data) => {
@@ -42,8 +59,7 @@ export default function ReportTable() {
 
             alert("Report created successfully");
         } catch (error) {
-            console.error("ADD REPORT ERROR:", error);
-            console.error("SERVER RESPONSE:", error.response?.data);
+
 
             alert(
                 error.response?.data?.message ||
@@ -64,7 +80,6 @@ export default function ReportTable() {
 
             alert("Report deleted successfully");
         } catch (error) {
-            console.error("DELETE REPORT ERROR:", error);
 
             alert(
                 error.response?.data?.message ||
@@ -83,7 +98,6 @@ export default function ReportTable() {
 
             alert("Report updated successfully");
         } catch (error) {
-            console.error("UPDATE REPORT ERROR:", error);
 
             alert(
                 error.response?.data?.message ||
@@ -92,11 +106,21 @@ export default function ReportTable() {
         }
     };
 
-    const filteredReports = reports.filter(report =>
-        `${report.id} ${report.report_type} ${report.description} ${report.customer_id}`
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase())
-    );
+    const filteredReports = reports.filter(report => {
+        const customerName = [
+            report.customer?.user?.first_name || "",
+            report.customer?.user?.last_name || ""
+        ].join(" ");
+
+        const medicineName = report.medicine?.name || "";
+
+        return `
+            ${medicineName}
+            ${report.report_type}
+            ${report.description}
+            ${customerName}
+        `.toLowerCase().includes(searchTerm.toLowerCase());
+    });
 
     return (
         <>
@@ -154,6 +178,7 @@ export default function ReportTable() {
                     ) : addingReport ? (
 
                         <ReportForm
+                            medicines={medicines}
                             onCancel={() => setAddingReport(false)}
                             onSubmit={handleAdd}
                             title="Add Report"
@@ -164,6 +189,7 @@ export default function ReportTable() {
 
                         <ReportForm
                             report={editingReport}
+                            medicines={medicines}
                             onCancel={() => setEditingReport(null)}
                             onSubmit={(data) =>
                                 handleUpdate(editingReport.id, data)
@@ -181,73 +207,66 @@ export default function ReportTable() {
                                 <thead className="border-b border-gray-200 text-gray-600">
 
                                     <tr>
-                                        <th className="px-6 py-4">ID</th>
-
-                                        <th className="px-6 py-4">
-                                            Report Type
-                                        </th>
-
-                                        <th className="px-6 py-4">
-                                            Description
-                                        </th>
-
-                                        <th className="px-6 py-4">
-                                            Customer ID
-                                        </th>
-
-                                        <th className="px-6 py-4 text-right">
-                                            Actions
-                                        </th>
+                                        <th className="px-6 py-4">Name</th>
+                                        <th className="px-6 py-4">Report</th>
+                                        <th className="px-6 py-4">Description</th>
+                                        <th className="px-6 py-4">Customer</th>
+                                        <th className="px-6 py-4 text-right">Actions</th>
                                     </tr>
 
                                 </thead>
 
                                 <tbody className="divide-y divide-gray-100">
 
-                                    {filteredReports.map(report => (
+                                    {filteredReports.map(report => {
 
-                                        <tr key={report.id}>
+                                        const customerName = [
+                                            report.customer?.user?.first_name,
+                                            report.customer?.user?.last_name
+                                        ].filter(Boolean).join(" ");
 
-                                            <td className="px-6 py-4">
-                                                {report.id}
-                                            </td>
+                                        return (
+                                            <tr key={report.id}>
 
-                                            <td className="px-6 py-4">
-                                                {report.report_type}
-                                            </td>
+                                                <td className="px-6 py-4">
+                                                    {report.medicine?.name || "N/A"}
+                                                </td>
 
-                                            <td className="px-6 py-4">
-                                                {report.description}
-                                            </td>
+                                                <td className="px-6 py-4">
+                                                    {report.report_type}
+                                                </td>
 
-                                            <td className="px-6 py-4">
-                                                {report.customer_id}
-                                            </td>
+                                                <td className="px-6 py-4">
+                                                    {report.description}
+                                                </td>
 
-                                            <td className="px-6 py-4 text-right space-x-4">
+                                                <td className="px-6 py-4">
+                                                    {customerName || "N/A"}
+                                                </td>
 
-                                                <button
-                                                    onClick={() => setEditingReport(report)}
-                                                    className="text-teal-700 font-medium"
-                                                >
-                                                    Edit
-                                                </button>
+                                                <td className="px-6 py-4 text-right space-x-4">
 
-                                                <button
-                                                    onClick={() => handleDelete(report.id)}
-                                                    className="text-red-600 font-medium"
-                                                >
-                                                    Delete
-                                                </button>
+                                                    <button
+                                                        onClick={() => setEditingReport(report)}
+                                                        className="text-teal-700 font-medium"
+                                                    >
+                                                        Edit
+                                                    </button>
 
-                                            </td>
+                                                    <button
+                                                        onClick={() => handleDelete(report.id)}
+                                                        className="text-red-600 font-medium"
+                                                    >
+                                                        Delete
+                                                    </button>
 
-                                        </tr>
+                                                </td>
 
-                                    ))}
+                                            </tr>
+                                        );
+                                    })}
 
                                     {filteredReports.length === 0 && (
-
                                         <tr>
                                             <td
                                                 colSpan="5"
@@ -256,7 +275,6 @@ export default function ReportTable() {
                                                 No reports found.
                                             </td>
                                         </tr>
-
                                     )}
 
                                 </tbody>
@@ -277,15 +295,18 @@ export default function ReportTable() {
 
 function ReportForm({
     report,
+    medicines,
     onCancel,
     onSubmit,
     title,
     buttonText
 }) {
-
     const [data, setData] = useState({
         report_type: report?.report_type || "",
-        description: report?.description || ""
+        description: report?.description || "",
+        medicine_id: report?.medicine_id
+            ? String(report.medicine_id)
+            : ""
     });
 
     const handleSubmit = (e) => {
@@ -293,7 +314,8 @@ function ReportForm({
 
         if (
             !data.report_type.trim() ||
-            !data.description.trim()
+            !data.description.trim() ||
+            !data.medicine_id
         ) {
             alert("Please fill in all fields");
             return;
@@ -301,12 +323,12 @@ function ReportForm({
 
         onSubmit({
             report_type: data.report_type.trim(),
-            description: data.description.trim()
+            description: data.description.trim(),
+            medicine_id: Number(data.medicine_id)
         });
     };
 
     return (
-
         <form
             onSubmit={handleSubmit}
             className="max-w-2xl space-y-5 rounded-lg bg-white p-6 shadow-sm"
@@ -318,7 +340,7 @@ function ReportForm({
 
             <div>
                 <label className="mb-2 block text-sm">
-                    Report Type
+                    Report
                 </label>
 
                 <input
@@ -331,8 +353,40 @@ function ReportForm({
                         })
                     }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
-                    placeholder="Enter report type"
+                    placeholder="Enter report"
+                    required
                 />
+            </div>
+
+            <div>
+                <label className="mb-2 block text-sm">
+                    Medicine
+                </label>
+
+                <select
+                    value={data.medicine_id}
+                    onChange={e =>
+                        setData({
+                            ...data,
+                            medicine_id: e.target.value
+                        })
+                    }
+                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
+                    required
+                >
+                    <option value="">
+                        Select medicine
+                    </option>
+
+                    {medicines.map(medicine => (
+                        <option
+                            key={medicine.medicine_id}
+                            value={medicine.medicine_id}
+                        >
+                            {medicine.name}
+                        </option>
+                    ))}
+                </select>
             </div>
 
             <div>
@@ -351,6 +405,7 @@ function ReportForm({
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                     rows="4"
                     placeholder="Enter report description"
+                    required
                 />
             </div>
 
