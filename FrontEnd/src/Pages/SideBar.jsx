@@ -11,6 +11,7 @@ const links = [
     { to: "/reports", label: "Reports" },
     { to: "/contacts", label: "Contacts" },
     { to: "/reminders", label: "Reminders" },
+    { to: "/work-schedules", label: "Work Schedules" },
 
 ];
 

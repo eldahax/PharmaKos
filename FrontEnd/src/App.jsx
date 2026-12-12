@@ -22,6 +22,7 @@ import ReminderTable from "./Pages/ReminderTable";
 import ContactTable from "./Pages/ContactTable";
 import PharmacyFront from "./Pages/PharmaciesFront";
 import Medicines from "./Pages/Medicines";
+import WorkScheduleTable from "./Pages/WorkScheduleTable";
 
 function App() {
   return (
@@ -36,7 +37,8 @@ function App() {
         <Route path="/login" element={<Login />} />
 
         <Route path="/users" element={<UserTable />} />
-        <Route path="/medicines-" element={<Medicines />} />
+        <Route path="/medicines" element={<Medicines />} />
+        <Route path="/work-schedules" element={<WorkScheduleTable />} />
 
         <Route path="/register" element={<Register />} />
         <Route path="/pharmacy-login" element={<PharmacyLogin />} />
