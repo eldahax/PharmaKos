@@ -24,7 +24,8 @@ class MedicineRepository {
                 name: medicine.name,
                 miligrams: medicine.miligrams,
                 description: medicine.description,
-                category_id: medicine.category_id
+                category_id: medicine.category_id,
+                category_name:medicine.category_name
             }).getMedicineData(),
             category: medicine.category
                 ? medicine.category.get({ plain: true })

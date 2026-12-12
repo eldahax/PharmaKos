@@ -1,3 +1,4 @@
+
 const Branch = require("../../domain/Entity/Branch");
 const BranchRepository = require("../../infrastructure/Repositories/BranchRepository");
 const PharmacyRepository = require("../../infrastructure/Repositories/PharmacyRepository");
@@ -12,7 +13,11 @@ class BranchService {
         const pharmacy = await this.pharmacyRepository.findById(data.pharmacy_id);
 
         if (!pharmacy) {
-        throw new Error("Pharmacy not found");
+            throw new Error("Pharmacy not found");
+        }
+
+        if (!data.phone_number) {
+            throw new Error("Branch phone number is required");
         }
 
         const branch = new Branch({
@@ -21,7 +26,7 @@ class BranchService {
             is_active: data.is_active,
             address: data.address,
             phone_number: data.phone_number,
-            license_image: data.license_image,
+            license_image: data.license_image || null,
             pharmacy_id: data.pharmacy_id
         });
 
@@ -47,14 +52,6 @@ class BranchService {
 
         if (!branch) {
             throw new Error("Branch not found");
-        }
-
-        if (data.pharmacy_id !== undefined) {
-            const pharmacy = await this.pharmacyRepository.findById(data.pharmacy_id);
-
-            if (!pharmacy) {
-                throw new Error("Pharmacy not found");
-            }
         }
 
         return await this.branchRepository.update(id, data);

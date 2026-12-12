@@ -1,24 +1,29 @@
-const {sequelize,Branch: BranchModel,Pharmacy: PharmacyModel} = require("../Models");
+const {Branch: BranchModel,  Pharmacy: PharmacyModel} = require("../Models");
 
 class BranchRepository {
-
     async create(branch) {
-        return await sequelize.transaction(async (t) => {
-            const created = await BranchModel.create(
-                branch.getBranchData(),
-                { transaction: t }
-            );
+        try {
+       const branchData = branch.getBranchData();
+       const created = await BranchModel.create(branchData);
+       return await BranchModel.findByPk(created.branch_id, {
+                include: [  {   model: PharmacyModel,as: "pharmacy"}
+                ] });
+        } catch (error) {
+            console.error("BRANCH DATA:", branch.getBranchData());
 
-            return await BranchModel.findByPk(created.branch_id, {
-                include: [
-                    {
-                        model: PharmacyModel,
-                        as: "pharmacy"
-                    }
-                ],
-                transaction: t
-            });
-        });
+            if (error.errors) {
+                console.error(
+                  
+                    error.errors.map(e => ({
+                        field: e.path,
+                        message: e.message,
+                        value: e.value
+                    }))
+                );
+            }
+
+            throw error;
+        }
     }
 
     async findAll() {
@@ -53,14 +58,7 @@ class BranchRepository {
 
         await branch.update(data);
 
-        return await BranchModel.findByPk(id, {
-            include: [
-                {
-                    model: PharmacyModel,
-                    as: "pharmacy"
-                }
-            ]
-        });
+        return await this.findById(id);
     }
 
     async delete(id) {

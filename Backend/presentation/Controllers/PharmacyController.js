@@ -1,8 +1,20 @@
+
 const PharmacyService = require("../../application/Pharmacy/PharmacyService");
 
 const pharmacyService = new PharmacyService();
 
 class PharmacyController {
+    async register(req, res) {
+        try {
+            const result = await pharmacyService.register(req.body);
+            return res.status(201).json({
+                message: "Pharmacy registered successfully",
+                data: result
+            });
+        } catch (error) {
+            return res.status(400).json({message: error.message});  }
+    }
+
     async create(req, res) {
         try {
             const pharmacy = await pharmacyService.create(req.body);
@@ -62,11 +74,7 @@ class PharmacyController {
                 data: pharmacy
             });
         } catch (error) {
-            const status = error.message === "Pharmacy not found" ? 404 : 400;
-
-            return res.status(status).json({
-                message: error.message
-            });
+            return res.status(400).json({ message: error.message });
         }
     }
 
@@ -78,11 +86,7 @@ class PharmacyController {
 
             return res.status(200).json(result);
         } catch (error) {
-            return res.status(
-                error.message === "Pharmacy not found" ? 404 : 400
-            ).json({
-                message: error.message
-            });
+            return res.status(400).json({ message: error.message });
         }
     }
 }

@@ -1,3 +1,4 @@
+
 const { Pharmacy: PharmacyModel } = require("../Models");
 const Pharmacy = require("../../domain/Entity/Pharmacy");
 
@@ -7,7 +8,14 @@ class PharmacyRepository {
             pharmacy.getPharmacyData()
         );
 
-        return await this.findById(newPharmacy.license_id);
+        return new Pharmacy({
+            license_id: newPharmacy.license_id,
+            user_id: newPharmacy.user_id,
+            name: newPharmacy.name,
+            business_number: newPharmacy.business_number,
+            logo: newPharmacy.logo,
+            location: newPharmacy.location
+        }).getPharmacyData();
     }
 
     async findAll() {
@@ -16,6 +24,7 @@ class PharmacyRepository {
         return pharmacies.map(pharmacy =>
             new Pharmacy({
                 license_id: pharmacy.license_id,
+                user_id: pharmacy.user_id,
                 name: pharmacy.name,
                 business_number: pharmacy.business_number,
                 logo: pharmacy.logo,
@@ -33,6 +42,7 @@ class PharmacyRepository {
 
         return new Pharmacy({
             license_id: pharmacy.license_id,
+            user_id: pharmacy.user_id,
             name: pharmacy.name,
             business_number: pharmacy.business_number,
             logo: pharmacy.logo,
