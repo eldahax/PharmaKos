@@ -37,7 +37,7 @@ function App() {
         <Route path="/login" element={<Login />} />
 
         <Route path="/users" element={<UserTable />} />
-        <Route path="/medicines" element={<Medicines />} />
+        <Route path="/medicines-" element={<Medicines />} />
         <Route path="/work-schedules" element={<WorkScheduleTable />} />
 
         <Route path="/register" element={<Register />} />

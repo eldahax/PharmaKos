@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pill, Search, Package, AlertCircle, Heart } from "lucide-react";
+import { Pill, Search, Package, AlertCircle, Heart, Bell } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import api from "../services/api";
@@ -12,6 +12,10 @@ function Medicines() {
 
     const [favorites, setFavorites] = useState([]);
     const [favoriteLoading, setFavoriteLoading] = useState(null);
+
+    const [selectedMedicine, setSelectedMedicine] = useState(null);
+    const [reminderDescription, setReminderDescription] = useState("");
+    const [reminderLoading, setReminderLoading] = useState(false);
 
     useEffect(() => {
         getMedicines();
@@ -33,7 +37,6 @@ function Medicines() {
                 setMedicines([]);
             }
         } catch (error) {
-            console.error("Error fetching medicines:", error);
             setError("Failed to load medicines. Please try again.");
         } finally {
             setLoading(false);
@@ -61,7 +64,6 @@ function Medicines() {
                 )
             );
         } catch (error) {
-            console.error("Error fetching favorites:", error);
         }
     };
 
@@ -87,13 +89,54 @@ function Medicines() {
                 setFavorites((prev) => [...prev, id]);
             }
         } catch (error) {
-            console.error("Error updating favorite:", error);
             alert(
                 error.response?.data?.message ||
                 "Could not update favorites."
             );
         } finally {
             setFavoriteLoading(null);
+        }
+    };
+
+    const openReminderModal = (medicine) => {
+        setSelectedMedicine(medicine);
+        setReminderDescription("");
+    };
+
+    const closeReminderModal = () => {
+        setSelectedMedicine(null);
+        setReminderDescription("");
+    };
+
+    const handleCreateReminder = async () => {
+        if (!reminderDescription.trim()) {
+            alert("Please enter a reminder description.");
+            return;
+        }
+
+        if (!selectedMedicine) {
+            return;
+        }
+
+        try {
+            setReminderLoading(true);
+
+            await api.post("/reminders", {
+                description: reminderDescription.trim(),
+                medicine_id: Number(selectedMedicine.medicine_id)
+            });
+
+            alert("Reminder created successfully!");
+
+            closeReminderModal();
+
+        } catch (error) {
+            alert(
+                error.response?.data?.message ||
+                "Failed to create reminder."
+            );
+        } finally {
+            setReminderLoading(false);
         }
     };
 
@@ -200,35 +243,52 @@ function Medicines() {
                                             <Pill size={27} />
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                toggleFavorite(medicine.medicine_id)
-                                            }
-                                            disabled={
-                                                favoriteLoading ===
-                                                Number(medicine.medicine_id)
-                                            }
-                                            className="p-2 rounded-full hover:bg-red-50 transition disabled:opacity-50"
-                                            title={
-                                                favorites.includes(
+                                        <div className="flex items-center gap-2">
+                                            {/* Reminder button */}
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    openReminderModal(medicine)
+                                                }
+                                                className="p-2 rounded-full hover:bg-blue-50 transition"
+                                                title="Create Reminder"
+                                            >
+                                                <Bell
+                                                    size={25}
+                                                    className="text-slate-400 hover:text-blue-600"
+                                                />
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    toggleFavorite(medicine.medicine_id)
+                                                }
+                                                disabled={
+                                                    favoriteLoading ===
                                                     Number(medicine.medicine_id)
-                                                )
-                                                    ? "Remove from favorites"
-                                                    : "Add to favorites"
-                                            }
-                                        >
-                                            <Heart
-                                                size={25}
-                                                className={
+                                                }
+                                                className="p-2 rounded-full hover:bg-red-50 transition disabled:opacity-50"
+                                                title={
                                                     favorites.includes(
                                                         Number(medicine.medicine_id)
                                                     )
-                                                        ? "fill-red-500 text-red-500"
-                                                        : "text-slate-400 hover:text-red-500"
+                                                        ? "Remove from favorites"
+                                                        : "Add to favorites"
                                                 }
-                                            />
-                                        </button>
+                                            >
+                                                <Heart
+                                                    size={25}
+                                                    className={
+                                                        favorites.includes(
+                                                            Number(medicine.medicine_id)
+                                                        )
+                                                            ? "fill-red-500 text-red-500"
+                                                            : "text-slate-400 hover:text-red-500"
+                                                    }
+                                                />
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <h3 className="text-xl font-bold text-cyan-950 mb-3">
@@ -261,6 +321,74 @@ function Medicines() {
                     )}
                 </section>
             </main>
+
+            {selectedMedicine && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+                    <div className="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+                        <div className="flex items-center justify-between mb-5">
+                            <h2 className="text-xl font-bold text-cyan-950">
+                                Create Reminder
+                            </h2>
+
+                            <button
+                                type="button"
+                                onClick={closeReminderModal}
+                                disabled={reminderLoading}
+                                className="text-slate-400 hover:text-slate-700 text-2xl"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <p className="text-sm text-slate-500 mb-2">
+                            Medicine
+                        </p>
+
+                        <p className="font-semibold text-cyan-950 mb-5">
+                            {selectedMedicine.name}
+                        </p>
+
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">
+                            Reminder Description
+                        </label>
+
+                        <textarea
+                            value={reminderDescription}
+                            onChange={(e) =>
+                                setReminderDescription(e.target.value)
+                            }
+                            placeholder="Write your reminder..."
+                            rows={4}
+                            className="w-full border border-slate-200 rounded-xl p-3 outline-none focus:border-green-600 resize-none"
+                        />
+
+                        <div className="flex justify-end gap-3 mt-6">
+                            <button
+                                type="button"
+                                onClick={closeReminderModal}
+                                disabled={reminderLoading}
+                                className="px-5 py-2.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleCreateReminder}
+                                disabled={
+                                    reminderLoading ||
+                                    !reminderDescription.trim()
+                                }
+                                className="px-5 py-2.5 rounded-lg bg-green-700 text-white hover:bg-green-800 disabled:opacity-50"
+                            >
+                                {reminderLoading
+                                    ? "Saving..."
+                                    : "Save Reminder"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <Footer />
         </div>

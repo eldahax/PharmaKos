@@ -190,6 +190,15 @@ Reminder.belongsTo(Customer, {
     foreignKey: "customer_id",
     as: "customer"
 });
+Medicine.hasMany(Reminder, {
+    foreignKey: "medicine_id",
+    as: "reminders"
+});
+
+Reminder.belongsTo(Medicine, {
+    foreignKey: "medicine_id",
+    as: "medicine"
+});
 
 Branch.hasMany(WorkSchedule, {
     foreignKey: "branch_id",

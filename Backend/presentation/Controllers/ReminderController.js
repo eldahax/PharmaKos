@@ -1,4 +1,5 @@
 const ReminderCrud = require("../../application/UserResponsibilities/ReminderService");
+const { Customer } = require("../../infrastructure/Models");
 
 class ReminderController {
     constructor() {
@@ -7,20 +8,35 @@ class ReminderController {
 
     createReminder = async (req, res) => {
         try {
-            const { description } = req.body;
-            const customer_id = req.user.customer_id;
+            const { description, medicine_id } = req.body;
+
+            const customer = await Customer.findOne({
+                where: {
+                    user_id: req.user.user_id
+                }
+            });
+
+            if (!customer) {
+                return res.status(404).json({
+                    message: "Customer profile not found"
+                });
+            }
 
             const reminder = await this.reminderCrud.createReminder({
                 description,
-                customer_id
+                customer_id: customer.customer_id,
+                medicine_id
             });
 
             res.status(201).json({
                 message: "Reminder created successfully",
                 reminder
             });
+
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({
+                message: error.message
+            });
         }
     };
 
@@ -29,8 +45,11 @@ class ReminderController {
             const reminders = await this.reminderCrud.getAllReminders();
 
             res.status(200).json(reminders);
+
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({
+                message: error.message
+            });
         }
     };
 
@@ -41,22 +60,38 @@ class ReminderController {
             );
 
             res.status(200).json(reminder);
+
         } catch (error) {
-            res.status(404).json({ message: error.message });
+            res.status(404).json({
+                message: error.message
+            });
         }
     };
 
     getMyReminders = async (req, res) => {
         try {
-            const customer_id = req.user.customer_id;
+            const customer = await Customer.findOne({
+                where: {
+                    user_id: req.user.user_id
+                }
+            });
+
+            if (!customer) {
+                return res.status(404).json({
+                    message: "Customer profile not found"
+                });
+            }
 
             const reminders = await this.reminderCrud.getRemindersByCustomerId(
-                customer_id
+                customer.customer_id
             );
 
             res.status(200).json(reminders);
+
         } catch (error) {
-            res.status(500).json({ message: error.message });
+            res.status(500).json({
+                message: error.message
+            });
         }
     };
 
@@ -71,8 +106,11 @@ class ReminderController {
                 message: "Reminder updated successfully",
                 reminder
             });
+
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            res.status(400).json({
+                message: error.message
+            });
         }
     };
 
@@ -83,8 +121,11 @@ class ReminderController {
             );
 
             res.status(200).json(result);
+
         } catch (error) {
-            res.status(404).json({ message: error.message });
+            res.status(404).json({
+                message: error.message
+            });
         }
     };
 }

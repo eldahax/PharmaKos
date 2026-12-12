@@ -23,6 +23,14 @@ module.exports = (sequelize) => {
                     key: "customer_id",
                 },
             },
+            medicine_id: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                references: {
+                    model: "Medicines",
+                    key: "medicine_id",
+                },
+            },
         },
         {
             sequelize,
