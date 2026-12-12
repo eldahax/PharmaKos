@@ -201,6 +201,26 @@ WorkSchedule.belongsTo(Branch, {
     as: "branch"
 });
 
+Branch.hasMany(Pharmacist, {
+    foreignKey: "branch_id",
+    as: "pharmacists"
+});
+
+Pharmacist.belongsTo(Branch, {
+    foreignKey: "branch_id",
+    as: "branch"
+});
+
+User.hasOne(Pharmacy, {
+    foreignKey: "user_id",
+    as: "pharmacy"
+});
+
+Pharmacy.belongsTo(User, {
+    foreignKey: "user_id",
+    as: "owner"
+});
+
 
 
 module.exports = {

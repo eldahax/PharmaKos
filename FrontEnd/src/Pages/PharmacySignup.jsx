@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
-import { Upload, X, Trash2, MapPin, Plus } from "lucide-react";
+import { Trash2, MapPin, Plus } from "lucide-react";
 
 function PharmacyRegister() {
   const navigate = useNavigate();
@@ -11,7 +11,9 @@ function PharmacyRegister() {
     last_name: "",
     email: "",
     password: "",
-    pharmacy_name: ""
+    pharmacy_name: "",
+    license_id: "",
+    business_number: ""
   });
 
   const [branches, setBranches] = useState([
@@ -26,12 +28,9 @@ function PharmacyRegister() {
   ]);
 
   const [hasMultipleBranches, setHasMultipleBranches] = useState(false);
-  const [licenseFile, setLicenseFile] = useState(null);
-  const [licensePreview, setLicensePreview] = useState(null);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [locatingIndex, setLocatingIndex] = useState(null);
 
   const handleChange = (e) => {
@@ -155,53 +154,6 @@ function PharmacyRegister() {
     );
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-
-    if (!file) return;
-
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "application/pdf"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-      setErrors({
-        ...errors,
-        license: "Upload a JPG, PNG, WebP or PDF file"
-      });
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setErrors({
-        ...errors,
-        license: "File must be under 5MB"
-      });
-      return;
-    }
-
-    setLicenseFile(file);
-
-    setErrors({
-      ...errors,
-      license: ""
-    });
-
-    if (file.type.startsWith("image/")) {
-      setLicensePreview(URL.createObjectURL(file));
-    } else {
-      setLicensePreview(null);
-    }
-  };
-
-  const clearFile = () => {
-    setLicenseFile(null);
-    setLicensePreview(null);
-  };
-
   const validate = () => {
     const newErrors = {};
 
@@ -237,8 +189,17 @@ function PharmacyRegister() {
       newErrors.pharmacy_name = "Pharmacy name is required";
     }
 
-    if (!licenseFile) {
-      newErrors.license = "Pharmacy license is required";
+    if (!formData.license_id.trim()) {
+      newErrors.license_id = "License ID is required";
+    } else if (
+      !Number.isInteger(Number(formData.license_id)) ||
+      Number(formData.license_id) <= 0
+    ) {
+      newErrors.license_id = "Enter a valid license ID";
+    }
+
+    if (!formData.business_number.trim()) {
+      newErrors.business_number = "Business number is required";
     }
 
     branches.forEach((branch, index) => {
@@ -254,6 +215,10 @@ function PharmacyRegister() {
         newErrors[`branch_${index}_address`] = "Address is required";
       }
 
+      if (!branch.phone.trim()) {
+        newErrors[`branch_${index}_phone`] = "Phone number is required";
+      }
+
       if (
         branch.latitude &&
         !coordinateRegex.test(branch.latitude)
@@ -263,7 +228,8 @@ function PharmacyRegister() {
         branch.latitude &&
         (Number(branch.latitude) < -90 || Number(branch.latitude) > 90)
       ) {
-        newErrors[`branch_${index}_latitude`] = "Latitude must be between -90 and 90";
+        newErrors[`branch_${index}_latitude`] =
+          "Latitude must be between -90 and 90";
       }
 
       if (
@@ -275,7 +241,8 @@ function PharmacyRegister() {
         branch.longitude &&
         (Number(branch.longitude) < -180 || Number(branch.longitude) > 180)
       ) {
-        newErrors[`branch_${index}_longitude`] = "Longitude must be between -180 and 180";
+        newErrors[`branch_${index}_longitude`] =
+          "Longitude must be between -180 and 180";
       }
     });
 
@@ -284,26 +251,30 @@ function PharmacyRegister() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleAdd = async (data) => {
-    try {
-      await api.post("/pharmacies/register", data, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      });
+ const handleAdd = async (data) => {
+  try {
+    const response = await api.post("/pharmacies/register", data);
 
-      alert("Pharmacy registered successfully");
-      navigate("/pharmacy-login");
+    alert("Pharmacy registered successfully");
+    navigate("/pharmacy-login");
 
-    } catch (error) {
+    return response.data;
+  } catch (error) {
+    console.error("Pharmacy registration error:", error);
 
-      setError(
-        error.response?.data?.message ||
-        error.response?.data?.error ||
-        "Could not register pharmacy"
-      );
-    }
-  };
+    const response = error.response?.data;
+
+    console.log("Backend response:", response);
+
+    setError(
+      response?.message ||
+      error.message ||
+      "Registration failed"
+    );
+
+    throw error;
+  }
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -317,33 +288,35 @@ function PharmacyRegister() {
       const formattedBranches = branches.map((branch) => ({
         branch_name: branch.branch_name.trim() || "Main Branch",
         city: branch.city.trim(),
-        address: branch.address.trim(),
-        phone: branch.phone.trim() || null,
+        address: `${branch.address.trim()}, ${branch.city.trim()}`,
+        phone: branch.phone.trim(),
         latitude: branch.latitude ? Number(branch.latitude) : null,
         longitude: branch.longitude ? Number(branch.longitude) : null
       }));
 
-      const payload = new FormData();
-
-      payload.append("first_name", formData.first_name.trim());
-      payload.append("last_name", formData.last_name.trim());
-      payload.append("email", formData.email.trim().toLowerCase());
-      payload.append("password", formData.password);
-      payload.append("pharmacy_name", formData.pharmacy_name.trim());
-      payload.append("license_document", licenseFile);
-      payload.append("branches", JSON.stringify(formattedBranches));
+      const payload = {
+        first_name: formData.first_name.trim(),
+        last_name: formData.last_name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+        pharmacy_name: formData.pharmacy_name.trim(),
+        license_id: Number(formData.license_id),
+        business_number: formData.business_number.trim(),
+        location: formattedBranches[0].address,
+        branches: formattedBranches
+      };
 
       await handleAdd(payload);
-
     } finally {
       setLoading(false);
     }
   };
 
   const inputClass = (field) =>
-    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-800 bg-white outline-none ${errors[field]
-      ? "border-red-400"
-      : "border-slate-300 focus:border-teal-600"
+    `w-full px-3.5 py-2.5 rounded-lg border text-sm text-slate-800 bg-white outline-none ${
+      errors[field]
+        ? "border-red-400"
+        : "border-slate-300 focus:border-teal-600"
     }`;
 
   return (
@@ -417,13 +390,14 @@ function PharmacyRegister() {
 
             <div className="flex items-center border border-slate-300 rounded-lg">
               <input
-                type={showPassword ? "text" : "password"}
+                type="password"
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
                 className="w-full px-3.5 py-2.5 text-sm outline-none rounded-lg"
                 placeholder="Minimum 8 characters"
               />
+             
             </div>
 
             {errors.password && (
@@ -437,80 +411,67 @@ function PharmacyRegister() {
             Pharmacy Information
           </p>
 
-          <label className="block text-sm font-medium mb-1">
-            Pharmacy name
-          </label>
-          <input
-            type="text"
-            name="pharmacy_name"
-            value={formData.pharmacy_name}
-            onChange={handleChange}
-            className={inputClass("pharmacy_name")}
-            placeholder="Pharmacy name"
-          />
-          {errors.pharmacy_name && (
-            <p className="text-red-500 text-xs mt-1">{errors.pharmacy_name}</p>
-          )}
-
-          <div className="mt-5 mb-6">
-            <label className="block text-sm font-medium mb-2">
-              Pharmacy license
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-1">
+              Pharmacy name
             </label>
+            <input
+              type="text"
+              name="pharmacy_name"
+              value={formData.pharmacy_name}
+              onChange={handleChange}
+              className={inputClass("pharmacy_name")}
+              placeholder="Pharmacy name"
+            />
+            {errors.pharmacy_name && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.pharmacy_name}
+              </p>
+            )}
+          </div>
 
-            {!licenseFile ? (
-              <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-lg p-5 cursor-pointer hover:border-teal-600">
-                <Upload size={20} className="text-slate-400 mb-2" />
-                <span className="text-sm font-medium text-slate-700">
-                  Click to upload license
-                </span>
-                <span className="text-xs text-slate-400 mt-1">
-                  JPG, PNG, WebP or PDF (max 5MB)
-                </span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Pharmacy License ID
               </label>
-            ) : (
-              <div className="flex items-center justify-between p-3 border rounded-lg bg-slate-50">
-                <div className="flex items-center gap-3 min-w-0">
-                  {licensePreview ? (
-                    <img
-                      src={licensePreview}
-                      alt="License preview"
-                      className="w-12 h-12 rounded object-cover"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 flex items-center justify-center bg-teal-50 text-teal-700 rounded">
-                      PDF
-                    </div>
-                  )}
+              <input
+                type="number"
+                name="license_id"
+                value={formData.license_id}
+                onChange={handleChange}
+                className={inputClass("license_id")}
+                placeholder="Enter license ID"
+              />
+              {errors.license_id && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.license_id}
+                </p>
+              )}
+            </div>
 
-                  <div className="truncate">
-                    <p className="text-sm font-medium truncate">
-                      {licenseFile.name}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {(licenseFile.size / 1024).toFixed(0)} KB
-                    </p>
-                  </div>
-                </div>
-
-                <button type="button" onClick={clearFile}>
-                  <X size={18} />
-                </button>
-              </div>
-            )}
-
-            {errors.license && (
-              <p className="text-red-500 text-xs mt-1">{errors.license}</p>
-            )}
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Business Number
+              </label>
+              <input
+                type="text"
+                name="business_number"
+                value={formData.business_number}
+                onChange={handleChange}
+                className={inputClass("business_number")}
+                placeholder="Enter business number"
+              />
+              {errors.business_number && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.business_number}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="pt-4 mb-5">
+        <div className="pt-4 mb-5 border-t">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium">Do you have multiple branches?</p>
@@ -523,8 +484,9 @@ function PharmacyRegister() {
               <button
                 type="button"
                 onClick={() => handleMultipleBranches(false)}
-                className={`px-3 py-1.5 text-xs rounded-md ${!hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
-                  }`}
+                className={`px-3 py-1.5 text-xs rounded-md ${
+                  !hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
+                }`}
               >
                 No
               </button>
@@ -532,8 +494,9 @@ function PharmacyRegister() {
               <button
                 type="button"
                 onClick={() => handleMultipleBranches(true)}
-                className={`px-3 py-1.5 text-xs rounded-md ${hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
-                  }`}
+                className={`px-3 py-1.5 text-xs rounded-md ${
+                  hasMultipleBranches ? "bg-white shadow-sm" : "text-slate-500"
+                }`}
               >
                 Yes
               </button>
@@ -614,7 +577,7 @@ function PharmacyRegister() {
 
                 <div>
                   <label className="block text-xs font-medium mb-1">
-                    Phone (optional)
+                    Phone number
                   </label>
                   <input
                     name="phone"
@@ -624,6 +587,11 @@ function PharmacyRegister() {
                     className={inputClass(`branch_${index}_phone`)}
                     placeholder="+383 44 000 000"
                   />
+                  {errors[`branch_${index}_phone`] && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors[`branch_${index}_phone`]}
+                    </p>
+                  )}
                 </div>
               </div>
 

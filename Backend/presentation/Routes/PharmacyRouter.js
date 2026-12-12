@@ -1,6 +1,11 @@
+
 const express = require("express");
 const router = express.Router();
 const pharmacyController = require("../Controllers/PharmacyController");
+
+router.post("/register", (req, res) =>
+    pharmacyController.register(req, res)
+);
 
 router.post("/", (req, res) =>
     pharmacyController.create(req, res)

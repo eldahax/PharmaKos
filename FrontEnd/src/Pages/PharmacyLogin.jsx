@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Building2, Eye, EyeOff } from "lucide-react";
@@ -17,7 +18,6 @@ function PharmacyLogin() {
   const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -61,17 +61,19 @@ function PharmacyLogin() {
         email: formData.email.trim().toLowerCase(),
         password: formData.password
       });
-      const { token, user } = res.data;
+
+      const { accessToken, refreshToken, user } = res.data;
 
       if (!user?.roles?.includes("pharmacy")) {
         setError("This account does not have pharmacy access.");
         return;
       }
 
-      localStorage.setItem("token", token);
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
       localStorage.setItem("user", JSON.stringify(user));
 
-      navigate("/pharmacy/dashboard");
+      navigate("/medicines");
     } catch (err) {
       setError(
         err.response?.data?.error ||
@@ -135,7 +137,7 @@ function PharmacyLogin() {
               }`}
           >
             <input
-              type={showPassword ? "text" : "password"}
+              type="password"
               name="password"
               placeholder="Enter your password"
               value={formData.password}
@@ -143,6 +145,7 @@ function PharmacyLogin() {
               className="w-full px-3.5 py-2.5 text-sm text-slate-800 outline-none rounded-lg"
             />
 
+            
           </div>
           {errors.password && (
             <p className="text-red-500 text-xs mt-1">{errors.password}</p>
