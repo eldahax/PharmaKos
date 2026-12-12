@@ -14,6 +14,7 @@ const reportRouter = require("./presentation/Routes/ReportRouter");
 const reminderRouter = require("./presentation/Routes/ReminderRouter");
 const contactRouter = require("./presentation/Routes/ContactRouter");
 const branchMedicineRouter = require("./presentation/Routes/BranchMedicineRouter");
+const WorkScheduleRouter = require("./presentation/Routes/WorkScheduleRouter");
 
 
 const app = express();
@@ -37,6 +38,7 @@ app.use("/api/reports", reportRouter);
 app.use("/api/reminders", reminderRouter);
 app.use("/api/contacts", contactRouter);
 app.use("/api/branch-medicines", branchMedicineRouter);
+app.use("/api/work-schedules", WorkScheduleRouter);
 
 
 module.exports = app;
