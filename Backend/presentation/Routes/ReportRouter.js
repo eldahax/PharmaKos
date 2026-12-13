@@ -1,18 +1,59 @@
+
 const express = require("express");
 const ReportController = require("../Controllers/ReportController");
+
 const auth = require("../Middlewear/auth");
+const roleMiddleware = require("../Middlewear/roleMiddleware");
 
 const router = express.Router();
 const reportController = new ReportController();
 
-router.post("/", auth, reportController.createReport);
+// Customer creates a report
+router.post(
+    "/",
+    auth,
+    roleMiddleware("customer"),
+    reportController.createReport
+);
 
-router.get("/", auth, reportController.getAllReports);
-router.get("/my-reports", auth, reportController.getMyReports);
-router.get("/:id", auth, reportController.getReportById);
+// Admin gets all reports
+router.get(
+    "/",
+    auth,
+    roleMiddleware("admin"),
+    reportController.getAllReports
+);
 
-router.put("/:id", auth, reportController.updateReport);
+// Customer gets their own reports
+router.get(
+    "/my-reports",
+    auth,
+    roleMiddleware("customer"),
+    reportController.getMyReports
+);
 
-router.delete("/:id", auth, reportController.deleteReport);
+// Admin gets a specific report
+router.get(
+    "/:id",
+    auth,
+    roleMiddleware("admin"),
+    reportController.getReportById
+);
+
+// Admin updates a report
+router.put(
+    "/:id",
+    auth,
+    roleMiddleware("admin"),
+    reportController.updateReport
+);
+
+// Admin deletes a report
+router.delete(
+    "/:id",
+    auth,
+    roleMiddleware("admin"),
+    reportController.deleteReport
+);
 
 module.exports = router;
