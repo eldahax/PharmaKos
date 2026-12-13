@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -6,16 +5,49 @@ const BranchMedicineController = require("../Controllers/BranchMedicineControlle
 
 const branchMedicineController = new BranchMedicineController();
 
-router.post("/", branchMedicineController.createBranchMedicine);
+const auth = require("../Middlewear/auth");
+const roleMiddleware = require("../Middlewear/roleMiddleware");
 
-router.get("/", branchMedicineController.getAllBranchMedicines);
+router.post(
+    "/",
+    auth,
+    roleMiddleware("admin", "pharmacy", "pharmacist"),
+    branchMedicineController.createBranchMedicine
+);
 
-router.get("/branch/:branchId", branchMedicineController.getBranchMedicines);
+router.get(
+    "/",
+    auth,
+    roleMiddleware("admin", "pharmacy", "pharmacist", "customer"),
+    branchMedicineController.getAllBranchMedicines
+);
 
-router.get("/:id", branchMedicineController.getBranchMedicineById);
+router.get(
+    "/branch/:branchId",
+    auth,
+    roleMiddleware("admin", "pharmacy", "pharmacist", "customer"),
+    branchMedicineController.getBranchMedicines
+);
 
-router.put("/:id", branchMedicineController.updateBranchMedicine);
+router.get(
+    "/:id",
+    auth,
+    roleMiddleware("admin", "pharmacy", "pharmacist", "customer"),
+    branchMedicineController.getBranchMedicineById
+);
 
-router.delete("/:id", branchMedicineController.deleteBranchMedicine);
+router.put(
+    "/:id",
+    auth,
+    roleMiddleware("admin", "pharmacy", "pharmacist"),
+    branchMedicineController.updateBranchMedicine
+);
+
+router.delete(
+    "/:id",
+    auth,
+    roleMiddleware("admin", "pharmacy", "pharmacist"),
+    branchMedicineController.deleteBranchMedicine
+);
 
 module.exports = router;
