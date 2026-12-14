@@ -66,7 +66,7 @@ function Login() {
       localStorage.setItem("user", JSON.stringify(res.data.user));
       localStorage.setItem("refreshToken", res.data.refreshToken);
 
-      navigate("/users");
+      navigate("/profile");
     } catch (err) {
       setError(
         err.response?.data?.error ||

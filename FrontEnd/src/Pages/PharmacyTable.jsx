@@ -109,15 +109,7 @@ export default function PharmacyTable() {
                                 className="w-full sm:w-64 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none"
                             />
 
-                            <button
-                                onClick={() => {
-                                    setEditingPharmacy(null);
-                                    setAddingPharmacy(true);
-                                }}
-                                className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
-                            >
-                                + Add Pharmacy
-                            </button>
+                          
                         </div>
                     </div>
 

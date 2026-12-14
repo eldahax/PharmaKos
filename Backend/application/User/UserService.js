@@ -1,5 +1,5 @@
 
-const User = require("../../domain/Entity/User");
+const UserFactory = require("../../domain/Factory/UserFactory");
 const UserRepository = require("../../infrastructure/Repositories/UserRepository");
 const AuthService = require("../../infrastructure/Services/AuthService");
 
@@ -9,45 +9,46 @@ class UserService {
         this.authService = new AuthService();
     }
 
-    async register({ first_name, last_name, email, password }) {
-        const existingUser = await this.userRepository.findByEmail(email);
+   async register({ first_name, last_name, email, password }) {
+    const existingUser = await this.userRepository.findByEmail(email);
 
-        if (existingUser) {
-            throw new Error("Email is already registered");
-        }
-
-        const password_hash = await this.authService.hashPassword(password);
-
-        const user = new User({
-            first_name,
-            last_name,
-            email,
-            password_hash
-        });
-
-        const createdUser = await this.userRepository.create(user, "customer");
-
-        return createdUser.getUserData();
+    if (existingUser) {
+        throw new Error("Email is already registered");
     }
 
-    async createUser(data, roleName) {
-        const existingUser = await this.userRepository.findByEmail(data.email);
+    const password_hash = await this.authService.hashPassword(password);
 
-        if (existingUser) {
-            throw new Error("Email is already registered");
-        }
+    const user = UserFactory.createUser("customer", {
+        first_name,
+        last_name,
+        email,
+        password_hash
+    });
 
-        const password_hash = await this.authService.hashPassword(data.password);
+    const createdUser = await this.userRepository.create(user, "customer");
 
-        const user = new User({
-            first_name: data.first_name,
-            last_name: data.last_name,
-            email: data.email,
-            password_hash
-        });
+    return createdUser.getUserData();
+}
 
-        return await this.userRepository.create(user, roleName);
+  async createUser(data, roleName) {
+    const existingUser = await this.userRepository.findByEmail(data.email);
+
+    if (existingUser) {
+        throw new Error("Email is already registered");
     }
+
+    const password_hash = await this.authService.hashPassword(data.password);
+
+    const user = UserFactory.createUser(roleName, {
+        first_name: data.first_name,
+        last_name: data.last_name,
+        email: data.email,
+        password_hash,
+        is_active: data.is_active
+    });
+
+    return await this.userRepository.create(user, roleName);
+}
     
     async login(email, password) {
         if (!email || !password) {

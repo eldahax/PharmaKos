@@ -87,7 +87,7 @@ function Register() {
     try {
       setLoading(true);
 
-      await api.post("/users/register", {
+      await api.post("/customers/register", {
         first_name: formData.first_name.trim(),
         last_name: formData.last_name.trim(),
         email: formData.email.trim().toLowerCase(),

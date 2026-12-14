@@ -124,7 +124,7 @@ function Home() {
                             </p>
 
                             <Link
-                                to="/pharmacies"
+                                to="/pharmacies-front"
                                 className="mt-7 inline-block w-fit rounded-md bg-teal-600 px-6 py-3 text-white hover:bg-teal-700"
                             >
                                 Browse Pharmacies
@@ -237,7 +237,7 @@ function Home() {
                         </p>
 
                         <Link
-                            to="/pharmacies"
+                            to="/pharmacies-front"
                             className="mt-7 inline-block rounded-md bg-teal-600 px-7 py-3 text-white hover:bg-teal-700"
                         >
                             Explore Pharmacies

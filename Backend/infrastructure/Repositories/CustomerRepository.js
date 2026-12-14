@@ -7,15 +7,14 @@ const {
 const Customer = require("../../domain/Entity/Customer");
 
 class CustomerRepository {
+async create(customer) {
+    const newCustomer = await CustomerModel.create({
+        user_id: customer.user_id,
+        address: customer.address
+    });
 
-    async create(customer) {
-        const newCustomer = await CustomerModel.create(
-            customer.getCustomerData()
-        );
-
-        return await this.findById(newCustomer.customer_id);
-    }
-
+    return await this.findById(newCustomer.customer_id);
+}
     async findAll() {
         const customers = await CustomerModel.findAll({
             include: [{
