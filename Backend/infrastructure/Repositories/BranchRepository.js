@@ -1,60 +1,46 @@
-const {Branch: BranchModel,  Pharmacy: PharmacyModel} = require("../Models");
+const {
+    Branch: BranchModel,
+    Pharmacy: PharmacyModel
+} = require("../Models");
 
 class BranchRepository {
     async create(branch) {
-        try {
-       const branchData = branch.getBranchData();
-       const created = await BranchModel.create(branchData);
-       return await BranchModel.findByPk(created.branch_id, {
-                include: [  {   model: PharmacyModel,as: "pharmacy"}
-                ] });
-        } catch (error) {
-            console.error("BRANCH DATA:", branch.getBranchData());
+        const created = await BranchModel.create(branch.getBranchData());
 
-            if (error.errors) {
-                console.error(
-                  
-                    error.errors.map(e => ({
-                        field: e.path,
-                        message: e.message,
-                        value: e.value
-                    }))
-                );
-            }
-
-            throw error;
-        }
+        return await this.findById(created.branch_id);
     }
 
     async findAll() {
         return await BranchModel.findAll({
-            include: [
-                {
-                    model: PharmacyModel,
-                    as: "pharmacy"
-                }
-            ],
+            include: [{ model: PharmacyModel, as: "pharmacy" }],
             order: [["branch_id", "ASC"]]
+        });
+    }
+
+    async findAllByPharmacyId(pharmacyId) {
+        return await BranchModel.findAll({
+            where: { pharmacy_id: pharmacyId },
+            include: [{ model: PharmacyModel, as: "pharmacy" }],
+            order: [["branch_id", "ASC"]]
+        });
+    }
+
+    async findPharmacyByUserId(userId) {
+        return await PharmacyModel.findOne({
+            where: { user_id: userId }
         });
     }
 
     async findById(id) {
         return await BranchModel.findByPk(id, {
-            include: [
-                {
-                    model: PharmacyModel,
-                    as: "pharmacy"
-                }
-            ]
+            include: [{ model: PharmacyModel, as: "pharmacy" }]
         });
     }
 
     async update(id, data) {
         const branch = await BranchModel.findByPk(id);
 
-        if (!branch) {
-            return null;
-        }
+        if (!branch) return null;
 
         await branch.update(data);
 
@@ -64,9 +50,7 @@ class BranchRepository {
     async delete(id) {
         const branch = await BranchModel.findByPk(id);
 
-        if (!branch) {
-            return false;
-        }
+        if (!branch) return false;
 
         await branch.destroy();
 

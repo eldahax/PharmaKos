@@ -7,7 +7,10 @@ class BranchController {
 
     async create(req, res) {
         try {
-            const branch = await this.branchService.create(req.body);
+            const branch = await this.branchService.create(
+                req.body,
+                req.user
+            );
 
             return res.status(201).json({
                 message: "Branch created successfully",
@@ -19,34 +22,29 @@ class BranchController {
             });
         }
     }
-
     async getAll(req, res) {
         try {
-            const branches = await this.branchService.getAll();
+            const branches = await this.branchService.getAll(req.user);
 
-            return res.status(200).json({
-                data: branches
-            });
+            return res.status(200).json({ data: branches });
         } catch (error) {
-            return res.status(500).json({
-                message: error.message
-            });
+            return res.status(500).json({ message: error.message });
         }
     }
 
     async getById(req, res) {
         try {
-            const branch = await this.branchService.getById(req.params.id);
+            const branch = await this.branchService.getById(
+                req.params.id,
+                req.user
+            );
 
-            return res.status(200).json({
-                data: branch
-            });
+            return res.status(200).json({ data: branch });
         } catch (error) {
-            const status = error.message === "Branch not found" ? 404 : 500;
+            const status = error.message === "Branch not found" ? 404 :
+                error.message.includes("access") ? 403 : 400;
 
-            return res.status(status).json({
-                message: error.message
-            });
+            return res.status(status).json({ message: error.message });
         }
     }
 
@@ -54,7 +52,8 @@ class BranchController {
         try {
             const branch = await this.branchService.update(
                 req.params.id,
-                req.body
+                req.body,
+                req.user
             );
 
             return res.status(200).json({
@@ -62,11 +61,10 @@ class BranchController {
                 data: branch
             });
         } catch (error) {
-            const status = error.message === "Branch not found" ? 404 : 400;
+            const status = error.message === "Branch not found" ? 404 :
+                error.message.includes("access") ? 403 : 400;
 
-            return res.status(status).json({
-                message: error.message
-            });
+            return res.status(status).json({ message: error.message });
         }
     }
 
@@ -78,9 +76,7 @@ class BranchController {
         } catch (error) {
             const status = error.message === "Branch not found" ? 404 : 400;
 
-            return res.status(status).json({
-                message: error.message
-            });
+            return res.status(status).json({ message: error.message });
         }
     }
 }

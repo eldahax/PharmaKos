@@ -1,4 +1,3 @@
-
 const Pharmacy = require("../../domain/Entity/Pharmacy");
 const PharmacyRepository = require("../../infrastructure/Repositories/PharmacyRepository");
 const UserService = require("../User/UserService");
@@ -67,7 +66,7 @@ class PharmacyService {
                 phone_number: branch.phone_number || branch.phone,
                 license_image: null,
                 pharmacy_id: createdPharmacy.license_id
-            });
+            }, owner);
 
             createdBranches.push(createdBranch);
         }

@@ -10,6 +10,9 @@ export default function BranchTable() {
     const [searchTerm, setSearchTerm] = useState("");
     const [loading, setLoading] = useState(true);
 
+    const loggedUser = JSON.parse(localStorage.getItem("user") || "{}");
+    const isPharmacy = loggedUser.roles?.includes("pharmacy");
+
     const fetchBranches = async () => {
         try {
             const response = await api.get("/branches");
@@ -93,7 +96,9 @@ export default function BranchTable() {
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <p className="text-sm text-teal-700">Administration</p>
-                            <h2 className="mt-1 text-2xl font-bold">Branch Management</h2>
+                            <h2 className="mt-1 text-2xl font-bold">
+                                Branch Management
+                            </h2>
                         </div>
 
                         <div className="flex flex-col gap-3 sm:flex-row">
@@ -122,14 +127,18 @@ export default function BranchTable() {
                         <BranchForm
                             onCancel={() => setAddingBranch(false)}
                             onSubmit={handleAdd}
+                            isPharmacy={isPharmacy}
                             title="Add Branch"
                             buttonText="Add Branch"
                         />
                     ) : editingBranch ? (
                         <BranchForm
                             branch={editingBranch}
+                            isPharmacy={isPharmacy}
                             onCancel={() => setEditingBranch(null)}
-                            onSubmit={data => handleUpdate(editingBranch.branch_id, data)}
+                            onSubmit={data =>
+                                handleUpdate(editingBranch.branch_id, data)
+                            }
                             title="Edit Branch"
                             buttonText="Save Changes"
                         />
@@ -140,7 +149,9 @@ export default function BranchTable() {
                                     <tr>
                                         <th className="px-6 py-4">Branch Name</th>
                                         <th className="px-6 py-4">License</th>
-                                        <th className="px-6 py-4">Pharmacy</th>
+                                        {!isPharmacy && (
+                                            <th className="px-6 py-4">Pharmacy</th>
+                                        )}
                                         <th className="px-6 py-4">Address</th>
                                         <th className="px-6 py-4">Phone Number</th>
                                         <th className="px-6 py-4">Status</th>
@@ -159,9 +170,11 @@ export default function BranchTable() {
                                                 {branch.license}
                                             </td>
 
-                                            <td className="px-6 py-4">
-                                                {branch.pharmacy?.name || "No pharmacy"}
-                                            </td>
+                                            {!isPharmacy && (
+                                                <td className="px-6 py-4">
+                                                    {branch.pharmacy?.name || "No pharmacy"}
+                                                </td>
+                                            )}
 
                                             <td className="px-6 py-4">
                                                 {branch.address}
@@ -201,7 +214,10 @@ export default function BranchTable() {
 
                                     {filteredBranches.length === 0 && (
                                         <tr>
-                                            <td colSpan="7" className="px-6 py-8 text-center text-gray-500">
+                                            <td
+                                                colSpan={isPharmacy ? 6 : 7}
+                                                className="px-6 py-8 text-center text-gray-500"
+                                            >
                                                 No branches found.
                                             </td>
                                         </tr>
@@ -216,7 +232,14 @@ export default function BranchTable() {
     );
 }
 
-function BranchForm({ branch, onCancel, onSubmit, title, buttonText }) {
+function BranchForm({
+    branch,
+    onCancel,
+    onSubmit,
+    isPharmacy,
+    title,
+    buttonText
+}) {
     const [data, setData] = useState({
         branch_name: branch?.branch_name || "",
         license: branch?.license || "",
@@ -227,13 +250,17 @@ function BranchForm({ branch, onCancel, onSubmit, title, buttonText }) {
     });
 
     const [pharmacies, setPharmacies] = useState([]);
-    const [loadingPharmacies, setLoadingPharmacies] = useState(true);
+    const [loadingPharmacies, setLoadingPharmacies] = useState(false);
 
     useEffect(() => {
+        if (isPharmacy) return;
+
         const fetchPharmacies = async () => {
+            setLoadingPharmacies(true);
+
             try {
                 const response = await api.get("/pharmacies");
-                setPharmacies(response.data.data || response.data);
+                setPharmacies(response.data.data || response.data || []);
             } catch (error) {
                 console.error("FETCH PHARMACIES ERROR:", error);
                 alert(error.response?.data?.message || "Could not load pharmacies");
@@ -250,32 +277,37 @@ function BranchForm({ branch, onCancel, onSubmit, title, buttonText }) {
 
         if (
             !data.branch_name.trim() ||
-            !data.license.trim() ||
             !data.address.trim() ||
-            !data.phone_number.trim() ||
-            !data.pharmacy_id
+            !data.phone_number.trim()
         ) {
             alert("Please fill in all required fields");
             return;
         }
 
-        if (data.license.length > 50) {
-            alert("License can contain maximum 50 characters");
+        if (!isPharmacy && !data.pharmacy_id) {
+            alert("Please select a pharmacy");
             return;
         }
 
-        onSubmit({
+        const branchData = {
             branch_name: data.branch_name.trim(),
-            license: data.license.trim(),
             is_active: data.is_active,
             address: data.address.trim(),
-            phone_number: data.phone_number.trim(),
-            pharmacy_id: Number(data.pharmacy_id)
-        });
+            phone_number: data.phone_number.trim()
+        };
+
+        if (!isPharmacy) {
+            branchData.pharmacy_id = Number(data.pharmacy_id);
+        }
+
+        onSubmit(branchData);
     };
 
     return (
-        <form onSubmit={handleSubmit} className="max-w-2xl space-y-5 rounded-lg bg-white p-6 shadow-sm">
+        <form
+            onSubmit={handleSubmit}
+            className="max-w-2xl space-y-5 rounded-lg bg-white p-6 shadow-sm"
+        >
             <h3 className="text-xl font-semibold">{title}</h3>
 
             <div>
@@ -283,40 +315,51 @@ function BranchForm({ branch, onCancel, onSubmit, title, buttonText }) {
                 <input
                     type="text"
                     value={data.branch_name}
-                    onChange={e => setData({ ...data, branch_name: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, branch_name: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                     placeholder="Enter branch name"
                 />
             </div>
 
-
-
-            <div>
-                <label className="mb-2 block text-sm">Pharmacy</label>
-                <select
-                    value={data.pharmacy_id}
-                    onChange={e => setData({ ...data, pharmacy_id: e.target.value })}
-                    disabled={loadingPharmacies}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 outline-none"
-                >
-                    <option value="">
-                        {loadingPharmacies ? "Loading pharmacies..." : "Select pharmacy"}
-                    </option>
-
-                    {pharmacies.map(pharmacy => (
-                        <option key={pharmacy.license_id} value={pharmacy.license_id}>
-                            {pharmacy.name}
+            {!isPharmacy && (
+                <div>
+                    <label className="mb-2 block text-sm">Pharmacy</label>
+                    <select
+                        value={data.pharmacy_id}
+                        onChange={e =>
+                            setData({ ...data, pharmacy_id: e.target.value })
+                        }
+                        disabled={loadingPharmacies}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 outline-none"
+                    >
+                        <option value="">
+                            {loadingPharmacies
+                                ? "Loading pharmacies..."
+                                : "Select pharmacy"}
                         </option>
-                    ))}
-                </select>
-            </div>
+
+                        {pharmacies.map(pharmacy => (
+                            <option
+                                key={pharmacy.license_id}
+                                value={pharmacy.license_id}
+                            >
+                                {pharmacy.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
 
             <div>
                 <label className="mb-2 block text-sm">Address</label>
                 <input
                     type="text"
                     value={data.address}
-                    onChange={e => setData({ ...data, address: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, address: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                     placeholder="Enter address"
                 />
@@ -327,7 +370,9 @@ function BranchForm({ branch, onCancel, onSubmit, title, buttonText }) {
                 <input
                     type="tel"
                     value={data.phone_number}
-                    onChange={e => setData({ ...data, phone_number: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, phone_number: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                     placeholder="+383 44 000 000"
                 />
@@ -337,24 +382,23 @@ function BranchForm({ branch, onCancel, onSubmit, title, buttonText }) {
                 <label className="mb-2 block text-sm">Status</label>
                 <select
                     value={String(data.is_active)}
-                    onChange={e => setData({
-                        ...data,
-                        is_active: e.target.value === "true"
-                    })}
+                    onChange={e =>
+                        setData({
+                            ...data,
+                            is_active: e.target.value === "true"
+                        })
+                    }
                     className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 outline-none"
                 >
                     <option value="false">Inactive</option>
                     <option value="true">Active</option>
                 </select>
-                <p className="mt-1 text-xs text-gray-400">
-                    Only administration should change branch status.
-                </p>
             </div>
 
             <div className="flex gap-3 pt-2">
                 <button
                     type="submit"
-                    disabled={loadingPharmacies || pharmacies.length === 0}
+                    disabled={loadingPharmacies}
                     className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm text-white hover:bg-teal-700 disabled:opacity-50"
                 >
                     {buttonText}
@@ -371,9 +415,3 @@ function BranchForm({ branch, onCancel, onSubmit, title, buttonText }) {
         </form>
     );
 }
-
-
-
-
-
-

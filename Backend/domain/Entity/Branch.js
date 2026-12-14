@@ -22,17 +22,16 @@ class Branch {
     }
 
     getBranchData() {
-        return {
-            branch_id: this.branch_id,
-            branch_name: this.branch_name,
-            license: this.license,
-            is_active: this.is_active,
-            address: this.address,
-            phone_number: this.phone_number,
-            license_image: this.license_image,
-            pharmacy_id: this.pharmacy_id
-        };
-    }
+    return {
+        branch_id: this.branch_id,
+        branch_name: this.branch_name,
+        license: this.license,
+        is_active: this.is_active,
+        address: this.address,
+        phone_number: this.phone_number,
+        pharmacy_id: this.pharmacy_id
+    };
+}
 }
 
 module.exports = Branch;
