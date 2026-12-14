@@ -2,30 +2,48 @@
 const {
     BranchMedicine,
     Branch,
-    Medicine
+    Medicine,
+    Pharmacy
 } = require("../Models");
 
 class BranchMedicineRepository {
 
+    async findPharmacyByUserId(userId) {
+        return await Pharmacy.findOne({
+            where: { user_id: userId }
+        });
+    }
+
     async create(data) {
         return await BranchMedicine.create(data);
     }
-    
+
     async findByBranchAndMedicine(branchId, medicineId) {
-    return await BranchMedicine.findOne({
-        where: {
-            branch_id: branchId,
-            medicine_id: medicineId
-        }
-    });
-}
+        return await BranchMedicine.findOne({
+            where: {
+                branch_id: branchId,
+                medicine_id: medicineId
+            }
+        });
+    }
 
     async findAll() {
         return await BranchMedicine.findAll({
             include: [
+                { model: Branch, as: "branch" },
+                { model: Medicine, as: "medicine" }
+            ]
+        });
+    }
+
+    async findAllByPharmacyId(pharmacyId) {
+        return await BranchMedicine.findAll({
+            include: [
                 {
                     model: Branch,
-                    as: "branch"
+                    as: "branch",
+                    where: { pharmacy_id: pharmacyId },
+                    required: true
                 },
                 {
                     model: Medicine,
@@ -38,9 +56,21 @@ class BranchMedicineRepository {
     async findById(id) {
         return await BranchMedicine.findByPk(id, {
             include: [
+                { model: Branch, as: "branch" },
+                { model: Medicine, as: "medicine" }
+            ]
+        });
+    }
+
+    async findByIdAndPharmacyId(id, pharmacyId) {
+        return await BranchMedicine.findOne({
+            where: { branch_medicine_id: id },
+            include: [
                 {
                     model: Branch,
-                    as: "branch"
+                    as: "branch",
+                    where: { pharmacy_id: pharmacyId },
+                    required: true
                 },
                 {
                     model: Medicine,
@@ -54,10 +84,8 @@ class BranchMedicineRepository {
         return await BranchMedicine.findAll({
             where: { branch_id: branchId },
             include: [
-                {
-                    model: Medicine,
-                    as: "medicine"
-                }
+                { model: Medicine, as: "medicine" },
+                { model: Branch, as: "branch" }
             ]
         });
     }

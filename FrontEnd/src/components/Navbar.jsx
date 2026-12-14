@@ -56,7 +56,7 @@ function Navbar() {
                 {isLoggedIn ? (
                     <>
                         <Link
-                            to="/users"
+                            to="/profile"
                             className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-teal-700"
                         >
                             Profile
