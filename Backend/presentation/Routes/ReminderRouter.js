@@ -1,4 +1,3 @@
-
 const express = require("express");
 const ReminderController = require("../Controllers/ReminderController");
 
@@ -25,7 +24,7 @@ router.get(
 router.get(
     "/",
     auth,
-    roleMiddleware("admin"),
+    roleMiddleware("admin", "customer"),
     reminderController.getAllReminders
 );
 

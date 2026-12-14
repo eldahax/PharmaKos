@@ -11,7 +11,7 @@ export default function FavoriteTable() {
 
     const fetchFavorites = async () => {
         try {
-            const response = await api.get("/favorites");
+            const response = await api.get("/favorites/my-favorites");
 
             const data = response.data;
 
@@ -41,36 +41,24 @@ export default function FavoriteTable() {
         fetchFavorites();
     }, []);
 
-    const handleDelete = async (user_id, medicine_id) => {
-
+    const handleDelete = async (medicine_id) => {
         if (!window.confirm("Delete this favorite?")) return;
 
         try {
-            await api.delete(
-                `/favorites/${user_id}/${medicine_id}`
-            );
+            await api.delete(`/favorites/my-favorites/${medicine_id}`);
 
             setFavorites(prev =>
                 prev.filter(favorite =>
-                    !(
-                        Number(favorite.user_id) === Number(user_id) &&
-                        Number(favorite.medicine_id) === Number(medicine_id)
-                    )
+                    Number(favorite.medicine_id) !== Number(medicine_id)
                 )
             );
 
             alert("Favorite deleted successfully");
-
         } catch (error) {
 
-
-            alert(
-                error.response?.data?.message ||
-                "Could not delete favorite"
-            );
+            alert(error.response?.data?.message || "Could not delete favorite");
         }
     };
-
     const filteredFavorites = favorites.filter(favorite => {
 
         const userName = `${favorite.user?.first_name || ""} ${favorite.user?.last_name || ""
@@ -163,12 +151,7 @@ export default function FavoriteTable() {
                                             <td className="px-6 py-4 text-right">
 
                                                 <button
-                                                    onClick={() =>
-                                                        handleDelete(
-                                                            favorite.user_id,
-                                                            favorite.medicine_id
-                                                        )
-                                                    }
+                                                    onClick={() => handleDelete(favorite.medicine_id)}
                                                     className="text-red-600 font-medium hover:text-red-700"
                                                 >
                                                     Delete
@@ -207,3 +190,4 @@ export default function FavoriteTable() {
         </>
     );
 }
+

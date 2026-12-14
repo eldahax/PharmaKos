@@ -7,20 +7,15 @@ class ReportService {
     }
 
     async createReport({ report_type, description, customer_id, medicine_id }) {
-        if (
-            !report_type?.trim() ||
-            !description?.trim() ||
-            !customer_id ||
-            !medicine_id
-        ) {
-            throw new Error("All report fields are required");
+        if (!report_type?.trim() || !description?.trim() || !customer_id) {
+            throw new Error("Report type, description and customer are required");
         }
 
         const report = new Report({
             report_type: report_type.trim(),
             description: description.trim(),
             customer_id: Number(customer_id),
-            medicine_id: Number(medicine_id)
+            medicine_id: medicine_id ? Number(medicine_id) : null
         });
 
         return await this.reportRepository.create(report);
@@ -68,9 +63,7 @@ class ReportService {
             throw new Error("Report not found");
         }
 
-        return {
-            message: "Report deleted successfully"
-        };
+        return { message: "Report deleted successfully" };
     }
 
     async getReport(id) {

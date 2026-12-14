@@ -25,13 +25,25 @@ class FavoriteService {
             medicine_id
         });
 
-        const createdFavorite = await this.favoriteRepository.create(favorite);
-
-        return createdFavorite;
+        return await this.favoriteRepository.create(favorite);
     }
 
     async getAllFavorites() {
         const favorites = await this.favoriteRepository.findAll();
+
+        return favorites.map(favorite => ({
+            user_id: favorite.user_id,
+            medicine_id: favorite.medicine_id,
+            user: favorite.user,
+            medicine: favorite.medicine
+        }));
+    }
+    async getFavoritesByUserId(user_id) {
+        if (!user_id) {
+            throw new Error("User ID is required");
+        }
+
+        const favorites = await this.favoriteRepository.findByUserId(user_id);
 
         return favorites.map(favorite => ({
             user_id: favorite.user_id,
@@ -49,7 +61,6 @@ class FavoriteService {
             } : null
         }));
     }
-
     async getFavorite(user_id, medicine_id) {
         const favorite = await this.favoriteRepository.findById(
             user_id,

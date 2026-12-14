@@ -7,16 +7,19 @@ const {
 class FavoriteRepository {
 
     async create(favorite) {
-        const createdFavorite = await FavoriteModel.create({
+        await FavoriteModel.create({
             user_id: favorite.user_id,
             medicine_id: favorite.medicine_id
         });
 
-        return createdFavorite;
+        return await this.findById(
+            favorite.user_id,
+            favorite.medicine_id
+        );
     }
 
     async findAll() {
-        const favorites = await FavoriteModel.findAll({
+        return await FavoriteModel.findAll({
             include: [
                 {
                     model: User,
@@ -30,12 +33,37 @@ class FavoriteRepository {
                 }
             ]
         });
+    }
 
-        return favorites;
+    async findByUserId(user_id) {
+        return await FavoriteModel.findAll({
+            where: {
+                user_id: user_id
+            },
+            include: [
+                {
+                    association: "user",
+                    attributes: [
+                        "user_id",
+                        "first_name",
+                        "last_name"
+                    ],
+                    required: false
+                },
+                {
+                    association: "medicine",
+                    attributes: [
+                        "medicine_id",
+                        "name"
+                    ],
+                    required: false
+                }
+            ]
+        });
     }
 
     async findById(user_id, medicine_id) {
-        const favorite = await FavoriteModel.findOne({
+        return await FavoriteModel.findOne({
             where: {
                 user_id,
                 medicine_id
@@ -53,8 +81,6 @@ class FavoriteRepository {
                 }
             ]
         });
-
-        return favorite;
     }
 
     async delete(user_id, medicine_id) {

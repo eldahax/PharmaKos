@@ -34,6 +34,22 @@ class FavoriteController {
         }
     };
 
+    getMyFavorites = async (req, res) => {
+        try {
+            const user_id = req.user.user_id;
+
+            const favorites = await this.favoriteCrud.getFavoritesByUserId(
+                user_id
+            );
+
+            res.status(200).json(favorites);
+        } catch (error) {
+            console.error("GET MY FAVORITES ERROR:", error);
+
+            res.status(500).json({ message: error.message });
+        }
+    };
+
     getFavoriteById = async (req, res) => {
         try {
             const { user_id, medicine_id } = req.params;
@@ -46,22 +62,6 @@ class FavoriteController {
             res.status(200).json(favorite);
         } catch (error) {
             res.status(404).json({ message: error.message });
-        }
-    };
-
-    getMyFavorites = async (req, res) => {
-        try {
-            const user_id = req.user.user_id;
-
-            const favorites = await this.favoriteCrud.getAllFavorites();
-
-            const userFavorites = favorites.filter(
-                favorite => favorite.user_id === user_id
-            );
-
-            res.status(200).json(userFavorites);
-        } catch (error) {
-            res.status(500).json({ message: error.message });
         }
     };
 

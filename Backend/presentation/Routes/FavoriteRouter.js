@@ -1,4 +1,3 @@
-
 const express = require("express");
 const FavoriteController = require("../Controllers/FavoriteController");
 
@@ -29,18 +28,18 @@ router.get(
     favoriteController.getMyFavorites
 );
 
-router.get(
-    "/:user_id/:medicine_id",
-    auth,
-    roleMiddleware("admin"),
-    favoriteController.getFavoriteById
-);
-
 router.delete(
     "/my-favorites/:medicine_id",
     auth,
     roleMiddleware("customer"),
     favoriteController.deleteMyFavorite
+);
+
+router.get(
+    "/:user_id/:medicine_id",
+    auth,
+    roleMiddleware("admin"),
+    favoriteController.getFavoriteById
 );
 
 router.delete(

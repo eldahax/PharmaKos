@@ -1,4 +1,3 @@
-
 const express = require("express");
 const ReportController = require("../Controllers/ReportController");
 
@@ -8,7 +7,6 @@ const roleMiddleware = require("../Middlewear/roleMiddleware");
 const router = express.Router();
 const reportController = new ReportController();
 
-// Customer creates a report
 router.post(
     "/",
     auth,
@@ -16,15 +14,13 @@ router.post(
     reportController.createReport
 );
 
-// Admin gets all reports
 router.get(
     "/",
     auth,
-    roleMiddleware("admin"),
+    roleMiddleware("admin", "customer"),
     reportController.getAllReports
 );
 
-// Customer gets their own reports
 router.get(
     "/my-reports",
     auth,
@@ -32,7 +28,6 @@ router.get(
     reportController.getMyReports
 );
 
-// Admin gets a specific report
 router.get(
     "/:id",
     auth,
@@ -40,7 +35,6 @@ router.get(
     reportController.getReportById
 );
 
-// Admin updates a report
 router.put(
     "/:id",
     auth,
@@ -48,7 +42,7 @@ router.put(
     reportController.updateReport
 );
 
-// Admin deletes a report
+
 router.delete(
     "/:id",
     auth,
@@ -57,3 +51,4 @@ router.delete(
 );
 
 module.exports = router;
+
