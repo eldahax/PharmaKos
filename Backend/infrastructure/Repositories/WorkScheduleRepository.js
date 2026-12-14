@@ -1,7 +1,32 @@
-const { WorkSchedule: WorkScheduleModel, Branch } = require("../Models");
+const {
+    WorkSchedule: WorkScheduleModel,
+    Branch,
+    Pharmacy
+} = require("../Models");
+
 const WorkSchedule = require("../../domain/Entity/WorkSchedule");
 
 class WorkScheduleRepository {
+
+    formatSchedule(schedule) {
+        return new WorkSchedule({
+            schedule_id: schedule.schedule_id,
+            open_hour: schedule.open_hour,
+            closing_hour: schedule.closing_hour,
+            day: schedule.day,
+            branch_id: schedule.branch_id
+        });
+    }
+
+    async findPharmacyByUserId(userId) {
+        return await Pharmacy.findOne({
+            where: { user_id: userId }
+        });
+    }
+
+    async findBranchById(branchId) {
+        return await Branch.findByPk(branchId);
+    }
 
     async create(workSchedule) {
         const branch = await Branch.findByPk(workSchedule.branch_id);
@@ -17,7 +42,7 @@ class WorkScheduleRepository {
             branch_id: workSchedule.branch_id
         });
 
-        return this.findById(createdSchedule.schedule_id);
+        return await this.findById(createdSchedule.schedule_id);
     }
 
     async findAll() {
@@ -28,13 +53,22 @@ class WorkScheduleRepository {
             }
         });
 
-        return schedules.map(schedule => new WorkSchedule({
-            schedule_id: schedule.schedule_id,
-            open_hour: schedule.open_hour,
-            closing_hour: schedule.closing_hour,
-            day: schedule.day,
-            branch_id: schedule.branch_id
-        }));
+        return schedules.map(schedule => this.formatSchedule(schedule));
+    }
+
+    async findAllByPharmacyId(pharmacyId) {
+        const schedules = await WorkScheduleModel.findAll({
+            include: {
+                model: Branch,
+                as: "branch",
+                where: {
+                    pharmacy_id: pharmacyId
+                },
+                required: true
+            }
+        });
+
+        return schedules.map(schedule => this.formatSchedule(schedule));
     }
 
     async findById(id) {
@@ -47,13 +81,27 @@ class WorkScheduleRepository {
 
         if (!schedule) return null;
 
-        return new WorkSchedule({
-            schedule_id: schedule.schedule_id,
-            open_hour: schedule.open_hour,
-            closing_hour: schedule.closing_hour,
-            day: schedule.day,
-            branch_id: schedule.branch_id
+        return this.formatSchedule(schedule);
+    }
+
+    async findByIdAndPharmacyId(id, pharmacyId) {
+        const schedule = await WorkScheduleModel.findOne({
+            where: {
+                schedule_id: id
+            },
+            include: {
+                model: Branch,
+                as: "branch",
+                where: {
+                    pharmacy_id: pharmacyId
+                },
+                required: true
+            }
         });
+
+        if (!schedule) return null;
+
+        return this.formatSchedule(schedule);
     }
 
     async findByBranchId(branchId) {
@@ -67,13 +115,7 @@ class WorkScheduleRepository {
             }
         });
 
-        return schedules.map(schedule => new WorkSchedule({
-            schedule_id: schedule.schedule_id,
-            open_hour: schedule.open_hour,
-            closing_hour: schedule.closing_hour,
-            day: schedule.day,
-            branch_id: schedule.branch_id
-        }));
+        return schedules.map(schedule => this.formatSchedule(schedule));
     }
 
     async update(id, data) {
@@ -91,7 +133,7 @@ class WorkScheduleRepository {
 
         await schedule.update(data);
 
-        return this.findById(id);
+        return await this.findById(id);
     }
 
     async delete(id) {
