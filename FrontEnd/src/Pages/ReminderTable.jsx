@@ -24,7 +24,7 @@ export default function ReminderTable() {
 
     const fetchReminders = async () => {
         try {
-            const response = await api.get("/reminders");
+            const response = await api.get("/reminders/my-reminders");
             const data = response.data;
 
             if (Array.isArray(data)) {
