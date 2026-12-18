@@ -10,6 +10,16 @@ export default function MedicineTable() {
     const [searchTerm, setSearchTerm] = useState("");
     const [loading, setLoading] = useState(true);
 
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    const roles = (user.roles || []).map(role =>
+        typeof role === "string"
+            ? role.toLowerCase()
+            : role.role_name?.toLowerCase()
+    );
+
+    const isAdmin = roles.includes("admin");
+
     const fetchMedicines = async () => {
         try {
             const response = await api.get("/medicines");
@@ -28,14 +38,10 @@ export default function MedicineTable() {
     const handleAdd = async (data) => {
         try {
             await api.post("/medicines", data);
-
             await fetchMedicines();
             setAddingMedicine(false);
-
             alert("Medicine added successfully");
         } catch (error) {
-        
-
             alert(
                 error.response?.data?.message ||
                 error.response?.data?.error ||
@@ -56,8 +62,6 @@ export default function MedicineTable() {
 
             alert("Medicine deleted successfully");
         } catch (error) {
-
-
             alert(
                 error.response?.data?.message ||
                 "Could not delete medicine"
@@ -68,14 +72,10 @@ export default function MedicineTable() {
     const handleUpdate = async (id, data) => {
         try {
             await api.put(`/medicines/${id}`, data);
-
             await fetchMedicines();
             setEditingMedicine(null);
-
             alert("Medicine updated successfully");
         } catch (error) {
-
-
             alert(
                 error.response?.data?.message ||
                 "Could not update medicine"
@@ -100,7 +100,7 @@ export default function MedicineTable() {
 
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p className="text-sm text-teal-700">Administration</p>
+
                             <h2 className="mt-1 text-2xl font-bold">
                                 Medicine Management
                             </h2>
@@ -114,32 +114,34 @@ export default function MedicineTable() {
                                 className="w-full sm:w-64 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none"
                             />
 
-                            <button
-                                onClick={() => {
-                                    setEditingMedicine(null);
-                                    setAddingMedicine(true);
-                                }}
-                                className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
-                            >
-                                + Add Medicine
-                            </button>
+                            {isAdmin && (
+                                <button
+                                    onClick={() => {
+                                        setEditingMedicine(null);
+                                        setAddingMedicine(true);
+                                    }}
+                                    className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
+                                >
+                                    + Add Medicine
+                                </button>
+                            )}
                         </div>
                     </div>
 
                     {loading ? (
                         <p>Loading medicines...</p>
-                    ) : addingMedicine ? (
+                    ) : addingMedicine && isAdmin ? (
                         <MedicineForm
                             onCancel={() => setAddingMedicine(false)}
                             onSubmit={handleAdd}
                             title="Add Medicine"
                             buttonText="Add Medicine"
                         />
-                    ) : editingMedicine ? (
+                    ) : editingMedicine && isAdmin ? (
                         <MedicineForm
                             medicine={editingMedicine}
                             onCancel={() => setEditingMedicine(null)}
-                            onSubmit={(data) =>
+                            onSubmit={data =>
                                 handleUpdate(editingMedicine.medicine_id, data)
                             }
                             title="Edit Medicine"
@@ -154,7 +156,11 @@ export default function MedicineTable() {
                                         <th className="px-6 py-4">Miligrams</th>
                                         <th className="px-6 py-4">Description</th>
                                         <th className="px-6 py-4">Category</th>
-                                        <th className="px-6 py-4 text-right">Actions</th>
+                                        {isAdmin && (
+                                            <th className="px-6 py-4 text-right">
+                                                Actions
+                                            </th>
+                                        )}
                                     </tr>
                                 </thead>
 
@@ -177,28 +183,30 @@ export default function MedicineTable() {
                                                 {medicine.category?.name || "No category"}
                                             </td>
 
-                                            <td className="px-6 py-4 text-right space-x-4">
-                                                <button
-                                                    onClick={() => setEditingMedicine(medicine)}
-                                                    className="text-teal-700 font-medium"
-                                                >
-                                                    Edit
-                                                </button>
+                                            {isAdmin && (
+                                                <td className="px-6 py-4 text-right space-x-4">
+                                                    <button
+                                                        onClick={() => setEditingMedicine(medicine)}
+                                                        className="text-teal-700 font-medium"
+                                                    >
+                                                        Edit
+                                                    </button>
 
-                                                <button
-                                                    onClick={() => handleDelete(medicine.medicine_id)}
-                                                    className="text-red-600 font-medium"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
+                                                    <button
+                                                        onClick={() => handleDelete(medicine.medicine_id)}
+                                                        className="text-red-600 font-medium"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
 
                                     {filteredMedicines.length === 0 && (
                                         <tr>
                                             <td
-                                                colSpan="5"
+                                                colSpan={isAdmin ? 5 : 4}
                                                 className="px-6 py-8 text-center text-gray-500"
                                             >
                                                 No medicines found.

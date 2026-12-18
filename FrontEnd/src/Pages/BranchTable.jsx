@@ -10,8 +10,23 @@ export default function BranchTable() {
     const [searchTerm, setSearchTerm] = useState("");
     const [loading, setLoading] = useState(true);
 
-    const loggedUser = JSON.parse(localStorage.getItem("user") || "{}");
-    const isPharmacy = loggedUser.roles?.includes("pharmacy");
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    const roles = (user.roles || []).map(role =>
+        typeof role === "string"
+            ? role.toLowerCase()
+            : role.role_name?.toLowerCase()
+    );
+
+    const isAdmin = roles.includes("admin");
+    const isPharmacy = roles.includes("pharmacy");
+    const isPharmacist = roles.includes("pharmacist");
+    const isCustomer = roles.includes("customer");
+
+    const canView = isAdmin || isPharmacy || isPharmacist || isCustomer;
+    const canAdd = isAdmin || isPharmacy;
+    const canEdit = isAdmin || isPharmacy;
+    const canDelete = isAdmin || isPharmacy;
 
     const fetchBranches = async () => {
         try {
@@ -26,10 +41,16 @@ export default function BranchTable() {
     };
 
     useEffect(() => {
-        fetchBranches();
+        if (canView) {
+            fetchBranches();
+        } else {
+            setLoading(false);
+        }
     }, []);
 
     const handleAdd = async (data) => {
+        if (!canAdd) return;
+
         try {
             await api.post("/branches", data);
             await fetchBranches();
@@ -45,6 +66,8 @@ export default function BranchTable() {
     };
 
     const handleDelete = async (id) => {
+        if (!canDelete) return;
+
         if (!window.confirm("Delete this branch?")) return;
 
         try {
@@ -65,6 +88,8 @@ export default function BranchTable() {
     };
 
     const handleUpdate = async (id, data) => {
+        if (!canEdit) return;
+
         try {
             await api.put(`/branches/${id}`, data);
             await fetchBranches();
@@ -85,6 +110,17 @@ export default function BranchTable() {
             .includes(searchTerm.toLowerCase())
     );
 
+    if (!canView) {
+        return (
+            <>
+                <Navbar />
+                <div className="p-8 text-center text-gray-600">
+                    You are not authorized to view branches.
+                </div>
+            </>
+        );
+    }
+
     return (
         <>
             <Navbar />
@@ -95,7 +131,7 @@ export default function BranchTable() {
                 <main className="flex-1 p-6 sm:p-10">
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p className="text-sm text-teal-700">Administration</p>
+
                             <h2 className="mt-1 text-2xl font-bold">
                                 Branch Management
                             </h2>
@@ -109,15 +145,17 @@ export default function BranchTable() {
                                 className="w-full sm:w-64 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none"
                             />
 
-                            <button
-                                onClick={() => {
-                                    setEditingBranch(null);
-                                    setAddingBranch(true);
-                                }}
-                                className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
-                            >
-                                + Add Branch
-                            </button>
+                            {canAdd && (
+                                <button
+                                    onClick={() => {
+                                        setEditingBranch(null);
+                                        setAddingBranch(true);
+                                    }}
+                                    className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
+                                >
+                                    + Add Branch
+                                </button>
+                            )}
                         </div>
                     </div>
 
@@ -149,13 +187,20 @@ export default function BranchTable() {
                                     <tr>
                                         <th className="px-6 py-4">Branch Name</th>
                                         <th className="px-6 py-4">License</th>
+
                                         {!isPharmacy && (
                                             <th className="px-6 py-4">Pharmacy</th>
                                         )}
+
                                         <th className="px-6 py-4">Address</th>
                                         <th className="px-6 py-4">Phone Number</th>
                                         <th className="px-6 py-4">Status</th>
-                                        <th className="px-6 py-4 text-right">Actions</th>
+
+                                        {(canEdit || canDelete) && (
+                                            <th className="px-6 py-4 text-right">
+                                                Actions
+                                            </th>
+                                        )}
                                     </tr>
                                 </thead>
 
@@ -194,28 +239,39 @@ export default function BranchTable() {
                                                 </span>
                                             </td>
 
-                                            <td className="px-6 py-4 text-right space-x-4">
-                                                <button
-                                                    onClick={() => setEditingBranch(branch)}
-                                                    className="text-teal-700 font-medium"
-                                                >
-                                                    Edit
-                                                </button>
+                                            {(canEdit || canDelete) && (
+                                                <td className="px-6 py-4 text-right space-x-4">
+                                                    {canEdit && (
+                                                        <button
+                                                            onClick={() => setEditingBranch(branch)}
+                                                            className="text-teal-700 font-medium"
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                    )}
 
-                                                <button
-                                                    onClick={() => handleDelete(branch.branch_id)}
-                                                    className="text-red-600 font-medium"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
+                                                    {canDelete && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(branch.branch_id)
+                                                            }
+                                                            className="text-red-600 font-medium"
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
 
                                     {filteredBranches.length === 0 && (
                                         <tr>
                                             <td
-                                                colSpan={isPharmacy ? 6 : 7}
+                                                colSpan={
+                                                    (isPharmacy ? 5 : 6) +
+                                                    (canEdit || canDelete ? 1 : 0)
+                                                }
                                                 className="px-6 py-8 text-center text-gray-500"
                                             >
                                                 No branches found.
@@ -242,7 +298,6 @@ function BranchForm({
 }) {
     const [data, setData] = useState({
         branch_name: branch?.branch_name || "",
-        license: branch?.license || "",
         is_active: branch?.is_active ?? false,
         address: branch?.address || "",
         phone_number: branch?.phone_number || "",
@@ -312,6 +367,7 @@ function BranchForm({
 
             <div>
                 <label className="mb-2 block text-sm">Branch Name</label>
+
                 <input
                     type="text"
                     value={data.branch_name}
@@ -326,6 +382,7 @@ function BranchForm({
             {!isPharmacy && (
                 <div>
                     <label className="mb-2 block text-sm">Pharmacy</label>
+
                     <select
                         value={data.pharmacy_id}
                         onChange={e =>
@@ -354,6 +411,7 @@ function BranchForm({
 
             <div>
                 <label className="mb-2 block text-sm">Address</label>
+
                 <input
                     type="text"
                     value={data.address}
@@ -367,6 +425,7 @@ function BranchForm({
 
             <div>
                 <label className="mb-2 block text-sm">Phone Number</label>
+
                 <input
                     type="tel"
                     value={data.phone_number}
@@ -380,6 +439,7 @@ function BranchForm({
 
             <div>
                 <label className="mb-2 block text-sm">Status</label>
+
                 <select
                     value={String(data.is_active)}
                     onChange={e =>

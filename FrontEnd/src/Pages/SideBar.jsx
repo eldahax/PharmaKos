@@ -1,20 +1,20 @@
-
 import { Link, useLocation } from "react-router-dom";
 
 const links = [
-   { to: "/profile", label: "Profile", roles: ["admin","customer","pharmacist","pharmacy"] },
+    { to: "/profile", label: "Profile", roles: ["admin", "customer", "pharmacist", "pharmacy"] },
     { to: "/Users", label: "Users", roles: ["admin"] },
     { to: "/customers", label: "Customers", roles: ["admin"] },
     { to: "/pharmacists", label: "Pharmacists", roles: ["admin", "pharmacy"] },
     { to: "/pharmacies", label: "Pharmacies", roles: ["admin"] },
     { to: "/branches", label: "Branches", roles: ["admin", "pharmacy"] },
     { to: "/medicines", label: "Medicines", roles: ["admin", "pharmacy"] },
-    { to: "/favorites", label: "Favorites", roles: ["admin", "customer"] },
+    { to: "/categories", label: "Category", roles: ["admin"] },
+    { to: "/favorites", label: "Favorites", roles: ["customer"] },
     { to: "/reports", label: "Reports", roles: ["admin", "customer"] },
     { to: "/contacts", label: "Contacts", roles: ["admin"] },
-    { to: "/reminders", label: "Reminders", roles: ["admin", "customer"] },
-    { to: "/workschedule", label: "Work Schedules", roles: ["admin", "pharmacy"] },
-    { to: "/branchmedicine", label: "My Medicines", roles: ["admin", "pharmacy"] },
+    { to: "/reminders", label: "Reminders", roles: ["customer"] },
+    { to: "/workschedule", label: "Work Schedules", roles: ["pharmacy"] },
+    { to: "/branchmedicine", label: "My Medicines", roles: ["pharmacy"] },
 ];
 
 export default function Profile() {
@@ -57,10 +57,9 @@ export default function Profile() {
                         key={item.to}
                         to={item.to}
                         className={`block rounded-xl px-3.5 py-2.5 text-sm transition
-                            ${
-                                location.pathname.toLowerCase() === item.to.toLowerCase()
-                                    ? "bg-teal-50 text-teal-800 font-semibold"
-                                    : "text-slate-600 hover:bg-slate-50 hover:text-teal-800"
+                            ${location.pathname.toLowerCase() === item.to.toLowerCase()
+                                ? "bg-teal-50 text-teal-800 font-semibold"
+                                : "text-slate-600 hover:bg-slate-50 hover:text-teal-800"
                             }`}
                     >
                         {item.label}

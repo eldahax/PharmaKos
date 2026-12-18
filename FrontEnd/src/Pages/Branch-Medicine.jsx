@@ -10,22 +10,49 @@ export default function BranchMedicineTable() {
     const [searchTerm, setSearchTerm] = useState("");
     const [loading, setLoading] = useState(true);
 
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    const roles = (user.roles || []).map(role =>
+        typeof role === "string"
+            ? role.toLowerCase()
+            : role.role_name?.toLowerCase()
+    );
+
+    const isAdmin = roles.includes("admin");
+    const isPharmacy = roles.includes("pharmacy");
+    const isPharmacist = roles.includes("pharmacist");
+    const isCustomer = roles.includes("customer");
+
+    const canView = isAdmin || isPharmacy || isPharmacist || isCustomer;
+    const canAdd = isAdmin || isPharmacy || isPharmacist;
+    const canEdit = isAdmin || isPharmacy || isPharmacist;
+    const canDelete = isAdmin || isPharmacy || isPharmacist;
+
     const fetchBranchMedicines = async () => {
         try {
             const response = await api.get("/branch-medicines");
             setBranchMedicines(response.data.data || response.data);
         } catch (error) {
-            alert(error.response?.data?.message || "Could not load branch medicines");
+            alert(
+                error.response?.data?.message ||
+                "Could not load branch medicines"
+            );
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        fetchBranchMedicines();
+        if (canView) {
+            fetchBranchMedicines();
+        } else {
+            setLoading(false);
+        }
     }, []);
 
     const handleAdd = async (data) => {
+        if (!canAdd) return;
+
         try {
             await api.post("/branch-medicines", data);
             await fetchBranchMedicines();
@@ -41,6 +68,8 @@ export default function BranchMedicineTable() {
     };
 
     const handleUpdate = async (id, data) => {
+        if (!canEdit) return;
+
         try {
             await api.put(`/branch-medicines/${id}`, data);
             await fetchBranchMedicines();
@@ -56,6 +85,8 @@ export default function BranchMedicineTable() {
     };
 
     const handleDelete = async (id) => {
+        if (!canDelete) return;
+
         if (!window.confirm("Delete this medicine from the branch?")) return;
 
         try {
@@ -76,12 +107,23 @@ export default function BranchMedicineTable() {
     };
 
     const filteredBranchMedicines = branchMedicines.filter(item =>
-        `${item.branch?.branch_name || ""} 
-        ${item.medicine?.name || item.medicine?.medicine_name || ""} 
+        `${item.branch?.branch_name || ""}
+        ${item.medicine?.name || item.medicine?.medicine_name || ""}
         ${item.quantity}`
             .toLowerCase()
             .includes(searchTerm.toLowerCase())
     );
+
+    if (!canView) {
+        return (
+            <>
+                <Navbar />
+                <div className="p-8 text-center text-gray-600">
+                    You are not authorized to view branch medicines.
+                </div>
+            </>
+        );
+    }
 
     return (
         <>
@@ -93,7 +135,8 @@ export default function BranchMedicineTable() {
                 <main className="flex-1 p-6 sm:p-10">
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p className="text-sm text-teal-700">Administration</p>
+
+
                             <h2 className="mt-1 text-2xl font-bold">
                                 Branch Medicine Management
                             </h2>
@@ -107,15 +150,17 @@ export default function BranchMedicineTable() {
                                 className="w-full sm:w-64 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none"
                             />
 
-                            <button
-                                onClick={() => {
-                                    setEditingBranchMedicine(null);
-                                    setAddingBranchMedicine(true);
-                                }}
-                                className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
-                            >
-                                + Add Medicine
-                            </button>
+                            {canAdd && (
+                                <button
+                                    onClick={() => {
+                                        setEditingBranchMedicine(null);
+                                        setAddingBranchMedicine(true);
+                                    }}
+                                    className="rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
+                                >
+                                    + Add Medicine
+                                </button>
+                            )}
                         </div>
                     </div>
 
@@ -146,7 +191,12 @@ export default function BranchMedicineTable() {
                                         <th className="px-6 py-4">Branch</th>
                                         <th className="px-6 py-4">Medicine</th>
                                         <th className="px-6 py-4">Quantity</th>
-                                        <th className="px-6 py-4 text-right">Actions</th>
+
+                                        {(canEdit || canDelete) && (
+                                            <th className="px-6 py-4 text-right">
+                                                Actions
+                                            </th>
+                                        )}
                                     </tr>
                                 </thead>
 
@@ -169,28 +219,38 @@ export default function BranchMedicineTable() {
                                                 </span>
                                             </td>
 
-                                            <td className="px-6 py-4 text-right space-x-4">
-                                                <button
-                                                    onClick={() => setEditingBranchMedicine(item)}
-                                                    className="text-teal-700 font-medium"
-                                                >
-                                                    Edit
-                                                </button>
+                                            {(canEdit || canDelete) && (
+                                                <td className="px-6 py-4 text-right space-x-4">
+                                                    {canEdit && (
+                                                        <button
+                                                            onClick={() =>
+                                                                setEditingBranchMedicine(item)
+                                                            }
+                                                            className="text-teal-700 font-medium"
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                    )}
 
-                                                <button
-                                                    onClick={() => handleDelete(item.id)}
-                                                    className="text-red-600 font-medium"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
+                                                    {canDelete && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(item.id)
+                                                            }
+                                                            className="text-red-600 font-medium"
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
 
                                     {filteredBranchMedicines.length === 0 && (
                                         <tr>
                                             <td
-                                                colSpan="4"
+                                                colSpan={canEdit || canDelete ? 4 : 3}
                                                 className="px-6 py-8 text-center text-gray-500"
                                             >
                                                 No branch medicines found.
@@ -294,7 +354,9 @@ function BranchMedicineForm({
 
                 <select
                     value={data.branch_id}
-                    onChange={e => setData({ ...data, branch_id: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, branch_id: e.target.value })
+                    }
                     disabled={loadingBranches || !!branchMedicine}
                     className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 outline-none"
                 >
@@ -318,7 +380,9 @@ function BranchMedicineForm({
 
                 <select
                     value={data.medicine_id}
-                    onChange={e => setData({ ...data, medicine_id: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, medicine_id: e.target.value })
+                    }
                     disabled={loadingMedicines || !!branchMedicine}
                     className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 outline-none"
                 >
@@ -345,7 +409,9 @@ function BranchMedicineForm({
                     min="0"
                     step="1"
                     value={data.quantity}
-                    onChange={e => setData({ ...data, quantity: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, quantity: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                     placeholder="Enter quantity"
                 />
@@ -371,3 +437,4 @@ function BranchMedicineForm({
         </form>
     );
 }
+

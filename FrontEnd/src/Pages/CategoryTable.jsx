@@ -37,7 +37,7 @@ export default function CategoryTable() {
 
             alert("Category added successfully");
         } catch (error) {
-       
+
             alert(
                 error.response?.data?.message ||
                 error.response?.data?.error ||
@@ -59,7 +59,7 @@ export default function CategoryTable() {
 
             alert("Category deleted successfully");
         } catch (error) {
-         
+
 
             alert(
                 error.response?.data?.message ||
@@ -86,7 +86,7 @@ export default function CategoryTable() {
 
             alert("Category updated successfully");
         } catch (error) {
-         
+
 
             alert(
                 error.response?.data?.message ||
@@ -114,9 +114,6 @@ export default function CategoryTable() {
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
 
                         <div>
-                            <p className="text-sm text-teal-700">
-                                Administration
-                            </p>
 
                             <h2 className="mt-1 text-2xl font-bold">
                                 Category Management
