@@ -84,9 +84,6 @@ export default function FavoriteTable() {
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
 
                         <div>
-                            <p className="text-sm text-teal-700">
-                                User Responsibilities
-                            </p>
 
                             <h2 className="mt-1 text-2xl font-bold">
                                 Favorite Management

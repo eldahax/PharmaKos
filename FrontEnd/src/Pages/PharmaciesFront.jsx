@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapPin, Pill, Search, AlertCircle } from "lucide-react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import Navbar from "../Components/Navbar";
+import Footer from "../Components/Footer";
 import api from "../services/api";
 
 function Pharmacies() {
@@ -61,10 +61,8 @@ function Pharmacies() {
 
             <main className="flex-1 mt-15">
 
-                <section className="relative overflow-hidden bg-gradient">
+                <section className="relative overflow-hidden ">
 
-                    <div className="absolute -top-24 -right-20 w-80 h-80 bg-green-800/10 rounded-full blur-3xl"></div>
-                    <div className="absolute -bottom-32 left-1/3 w-96 h-96 bg-teal-300/10 rounded-full blur-3xl"></div>
 
                     <div className="relative max-w-7xl mx-auto flex items-center justify-between gap-10">
 
@@ -110,14 +108,12 @@ function Pharmacies() {
 
                         <div className="hidden md:flex items-center justify-center relative">
                             <div className="w-64 h-64 lg:w-80 lg:h-80 rounded-full border border-white/15 bg-white/5 flex items-center justify-center">
-                                <div className="w-52 h-52 lg:w-64 lg:h-64 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shadow-2xl">
+                                <div className="w-52 h-52 lg:w-64 lg:h-64 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shadow-xl">
                                     <Pill size={125} strokeWidth={1.1} className="text-green-700" />
                                 </div>
                             </div>
 
-                            <div className="absolute top-8 right-0 bg-white rounded-xl p-3 shadow-xl">
-                                <MapPin size={27} className="text-green-700" />
-                            </div>
+                          
                         </div>
 
                     </div>

@@ -76,7 +76,6 @@ export default function CustomerTable() {
                 <main className="flex-1 p-6 sm:p-10">
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p className="text-sm text-teal-700">Administration</p>
                             <h2 className="mt-1 text-2xl font-bold">
                                 Customer Management
                             </h2>

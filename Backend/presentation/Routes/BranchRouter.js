@@ -36,7 +36,7 @@ router.put(
 router.delete(
     "/:id",
     auth,
-    roleMiddleware("admin"),
+    roleMiddleware("admin","pharmacy"),
     (req, res) => branchController.delete(req, res)
 );
 

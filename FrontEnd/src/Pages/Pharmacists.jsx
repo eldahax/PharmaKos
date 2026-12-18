@@ -12,6 +12,23 @@ export default function PharmacistTable() {
     const [searchTerm, setSearchTerm] = useState("");
     const [loading, setLoading] = useState(true);
 
+    
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    const roles = (user.roles || []).map(role =>
+        typeof role === "string"
+            ? role.toLowerCase()
+            : role.role_name?.toLowerCase()
+    );
+
+    const isAdmin = roles.includes("admin");
+    const isPharmacy = roles.includes("pharmacy");
+
+    const canView = isAdmin || isPharmacy;
+    const canAdd = isPharmacy;
+    const canEdit = isAdmin || isPharmacy;
+    const canDelete = isAdmin;
+
     const config = {
         headers: {
             Authorization: `Bearer ${localStorage.getItem("accessToken")}`
@@ -21,7 +38,7 @@ export default function PharmacistTable() {
     const fetchPharmacists = async () => {
         try {
             const response = await api.get("/pharmacists", config);
-            setPharmacists(response.data.data || []);
+            setPharmacists(response.data.data || response.data || []);
         } catch (error) {
             console.log("Could not load pharmacists:", error);
             setPharmacists([]);
@@ -33,7 +50,7 @@ export default function PharmacistTable() {
     const fetchBranches = async () => {
         try {
             const response = await api.get("/branches", config);
-            setBranches(response.data.data || []);
+            setBranches(response.data.data || response.data || []);
         } catch (error) {
             console.log("Could not load branches:", error);
             setBranches([]);
@@ -41,11 +58,17 @@ export default function PharmacistTable() {
     };
 
     useEffect(() => {
-        fetchPharmacists();
-        fetchBranches();
+        if (canView) {
+            fetchPharmacists();
+            fetchBranches();
+        } else {
+            setLoading(false);
+        }
     }, []);
 
     const handleDelete = async (id) => {
+        if (!canDelete) return;
+
         if (!window.confirm("Delete this pharmacist?")) return;
 
         try {
@@ -56,27 +79,47 @@ export default function PharmacistTable() {
                     pharmacist => pharmacist.pharmacist_id !== id
                 )
             );
+
+            alert("Pharmacist deleted successfully");
         } catch (error) {
-            alert(error.response?.data?.message || "Could not delete pharmacist");
+            alert(
+                error.response?.data?.message ||
+                "Could not delete pharmacist"
+            );
         }
     };
 
     const handleUpdate = async (id, data) => {
+        if (!canEdit) return;
+
         try {
             await api.put(`/pharmacists/${id}`, data, config);
 
             await fetchPharmacists();
             setEditingPharmacist(null);
+
+            alert("Pharmacist updated successfully");
         } catch (error) {
-            alert(error.response?.data?.message || "Could not update pharmacist");
+            alert(
+                error.response?.data?.message ||
+                "Could not update pharmacist"
+            );
         }
     };
 
     const handleAdd = async (data) => {
-        await api.post("/pharmacists", data, config);
+        if (!canAdd) return;
 
-        await fetchPharmacists();
-        setShowAddForm(false);
+        try {
+            await api.post("/pharmacists", data, config);
+
+            await fetchPharmacists();
+            setShowAddForm(false);
+
+            alert("Pharmacist created successfully");
+        } catch (error) {
+            throw error;
+        }
     };
 
     const filteredPharmacists = pharmacists.filter(pharmacist =>
@@ -84,6 +127,17 @@ export default function PharmacistTable() {
             .toLowerCase()
             .includes(searchTerm.toLowerCase())
     );
+
+    if (!canView) {
+        return (
+            <>
+                <Navbar />
+                <div className="p-8 text-center text-gray-600">
+                    You are not authorized to view pharmacists.
+                </div>
+            </>
+        );
+    }
 
     return (
         <>
@@ -95,7 +149,8 @@ export default function PharmacistTable() {
                 <main className="flex-1 p-6 sm:p-10">
                     <div className="mb-8 flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p className="text-sm text-teal-700">Administration</p>
+                          
+
                             <h2 className="mt-1 text-2xl font-bold">
                                 Pharmacist Management
                             </h2>
@@ -109,15 +164,17 @@ export default function PharmacistTable() {
                                 className="w-full sm:w-64 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm outline-none"
                             />
 
-                            <button
-                                onClick={() => {
-                                    setShowAddForm(!showAddForm);
-                                    setEditingPharmacist(null);
-                                }}
-                                className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
-                            >
-                                {showAddForm ? "Cancel" : "+ Add Pharmacist"}
-                            </button>
+                            {canAdd && (
+                                <button
+                                    onClick={() => {
+                                        setShowAddForm(!showAddForm);
+                                        setEditingPharmacist(null);
+                                    }}
+                                    className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
+                                >
+                                    {showAddForm ? "Cancel" : "+ Add Pharmacist"}
+                                </button>
+                            )}
                         </div>
                     </div>
 
@@ -144,42 +201,69 @@ export default function PharmacistTable() {
                                         <th className="px-6 py-4">Last Name</th>
                                         <th className="px-6 py-4">Email</th>
                                         <th className="px-6 py-4">Status</th>
-                                        <th className="px-6 py-4 text-right">Actions</th>
+
+                                        {(canEdit || canDelete) && (
+                                            <th className="px-6 py-4 text-right">
+                                                Actions
+                                            </th>
+                                        )}
                                     </tr>
                                 </thead>
 
                                 <tbody className="divide-y divide-gray-100">
                                     {filteredPharmacists.map(pharmacist => (
                                         <tr key={pharmacist.pharmacist_id}>
-                                            <td className="px-6 py-4">{pharmacist.first_name}</td>
-                                            <td className="px-6 py-4">{pharmacist.last_name}</td>
-                                            <td className="px-6 py-4">{pharmacist.email}</td>
-                                            <td className="px-6 py-4">{pharmacist.status}</td>
-
-                                            <td className="px-6 py-4 text-right space-x-4">
-                                                <button
-                                                    onClick={() => {
-                                                        setEditingPharmacist(pharmacist);
-                                                        setShowAddForm(false);
-                                                    }}
-                                                    className="text-teal-700 font-medium"
-                                                >
-                                                    Edit
-                                                </button>
-
-                                                <button
-                                                    onClick={() => handleDelete(pharmacist.pharmacist_id)}
-                                                    className="text-red-600 font-medium"
-                                                >
-                                                    Delete
-                                                </button>
+                                            <td className="px-6 py-4">
+                                                {pharmacist.first_name}
                                             </td>
+
+                                            <td className="px-6 py-4">
+                                                {pharmacist.last_name}
+                                            </td>
+
+                                            <td className="px-6 py-4">
+                                                {pharmacist.email}
+                                            </td>
+
+                                            <td className="px-6 py-4">
+                                                {pharmacist.status}
+                                            </td>
+
+                                            {(canEdit || canDelete) && (
+                                                <td className="px-6 py-4 text-right space-x-4">
+                                                    {canEdit && (
+                                                        <button
+                                                            onClick={() => {
+                                                                setEditingPharmacist(pharmacist);
+                                                                setShowAddForm(false);
+                                                            }}
+                                                            className="text-teal-700 font-medium"
+                                                        >
+                                                            Edit
+                                                        </button>
+                                                    )}
+
+                                                    {canDelete && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDelete(pharmacist.pharmacist_id)
+                                                            }
+                                                            className="text-red-600 font-medium"
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
 
                                     {filteredPharmacists.length === 0 && (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-8 text-center text-gray-500">
+                                            <td
+                                                colSpan={canEdit || canDelete ? 5 : 4}
+                                                className="px-6 py-8 text-center text-gray-500"
+                                            >
                                                 No pharmacists found.
                                             </td>
                                         </tr>
@@ -245,7 +329,10 @@ function AddPharmacistForm({ onCancel, onAdd, branches }) {
 
             setSuccess("Pharmacist created successfully!");
         } catch (error) {
-            setError(error.response?.data?.message || "Something went wrong");
+            setError(
+                error.response?.data?.message ||
+                "Something went wrong"
+            );
         } finally {
             setSaving(false);
         }
@@ -262,12 +349,12 @@ function AddPharmacistForm({ onCancel, onAdd, branches }) {
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <label className="mb-2 block text-sm font-medium text-slate-700">
                             First Name
                         </label>
+
                         <input
                             name="first_name"
                             value={formData.first_name}
@@ -281,6 +368,7 @@ function AddPharmacistForm({ onCancel, onAdd, branches }) {
                         <label className="mb-2 block text-sm font-medium text-slate-700">
                             Last Name
                         </label>
+
                         <input
                             name="last_name"
                             value={formData.last_name}
@@ -295,6 +383,7 @@ function AddPharmacistForm({ onCancel, onAdd, branches }) {
                     <label className="mb-2 block text-sm font-medium text-slate-700">
                         Email
                     </label>
+
                     <input
                         type="email"
                         name="email"
@@ -309,6 +398,7 @@ function AddPharmacistForm({ onCancel, onAdd, branches }) {
                     <label className="mb-2 block text-sm font-medium text-slate-700">
                         Password
                     </label>
+
                     <input
                         type="password"
                         name="password"
@@ -354,6 +444,7 @@ function AddPharmacistForm({ onCancel, onAdd, branches }) {
                     <label className="mb-2 block text-sm font-medium text-slate-700">
                         Pharmacist Status
                     </label>
+
                     <select
                         name="status"
                         value={formData.status}
@@ -439,41 +530,63 @@ function EditPharmacistForm({ pharmacist, onCancel, onUpdate }) {
             onSubmit={handleSubmit}
             className="max-w-2xl space-y-5 rounded-lg bg-white p-6 shadow-sm"
         >
-            <h3 className="text-xl font-semibold">Edit Pharmacist</h3>
+            <h3 className="text-xl font-semibold">
+                Edit Pharmacist
+            </h3>
 
             <div>
-                <label className="mb-2 block text-sm">First Name</label>
+                <label className="mb-2 block text-sm">
+                    First Name
+                </label>
+
                 <input
                     value={data.first_name}
-                    onChange={e => setData({ ...data, first_name: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, first_name: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                 />
             </div>
 
             <div>
-                <label className="mb-2 block text-sm">Last Name</label>
+                <label className="mb-2 block text-sm">
+                    Last Name
+                </label>
+
                 <input
                     value={data.last_name}
-                    onChange={e => setData({ ...data, last_name: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, last_name: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                 />
             </div>
 
             <div>
-                <label className="mb-2 block text-sm">Email</label>
+                <label className="mb-2 block text-sm">
+                    Email
+                </label>
+
                 <input
                     type="email"
                     value={data.email}
-                    onChange={e => setData({ ...data, email: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, email: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                 />
             </div>
 
             <div>
-                <label className="mb-2 block text-sm">Status</label>
+                <label className="mb-2 block text-sm">
+                    Status
+                </label>
+
                 <select
                     value={data.status}
-                    onChange={e => setData({ ...data, status: e.target.value })}
+                    onChange={e =>
+                        setData({ ...data, status: e.target.value })
+                    }
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none"
                 >
                     <option value="pending">Pending</option>
