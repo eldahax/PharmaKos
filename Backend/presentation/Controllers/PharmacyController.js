@@ -1,18 +1,20 @@
-
 const PharmacyService = require("../../application/Pharmacy/PharmacyService");
+const PharmacyFacade = require("../../application/Pharmacy/PharmacyFacade");
 
 const pharmacyService = new PharmacyService();
+const pharmacyFacade = new PharmacyFacade();
 
 class PharmacyController {
     async register(req, res) {
         try {
-            const result = await pharmacyService.register(req.body);
+            const result = await pharmacyFacade.registerPharmacy(req.body);
             return res.status(201).json({
                 message: "Pharmacy registered successfully",
-                data: result
+                data: result.data
             });
         } catch (error) {
-            return res.status(400).json({message: error.message});  }
+            return res.status(400).json({ message: error.message });
+        }
     }
 
     async create(req, res) {
